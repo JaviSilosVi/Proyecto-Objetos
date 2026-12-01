@@ -4,10 +4,22 @@ import java.util.List;
 
 public class Principal {
     private static Scanner scanner = new Scanner(System.in);
+    private static RepositorioArchivo archivoAdmins;
+    private static RepositorioArchivo archivoPelis;
 
     public static void main(String[] args) {
         Sistema sistema = new Sistema();
         sistema.inicia();
+        archivoAdmins = new ArchivoAdministradores(sistema);
+        archivoPelis = new ArchivoPeliculas(sistema);
+
+        try {
+            archivoAdmins.cargar();
+            archivoPelis.cargar();
+        } catch (FormatoArchivoException e) {
+            System.out.println("\n[ERROR DE ARCHIVO] " + e.getMessage());
+        }
+
         cargarDatosIniciales(sistema);
 
         int opcionPrincipal = 0;
@@ -38,7 +50,9 @@ public class Principal {
                     menuCliente(sistema);
                     break;
                 case 5:
-                    System.out.println("\nSaliendo del programa. ¡Hasta pronto!");
+                    archivoAdmins.guardar();
+                    archivoPelis.guardar();
+                    System.out.println("\nDatos guardados. Saliendo del programa. ¡Hasta pronto!");
                     break;
                 default:
                     System.out.println("Opcion no valida. Intenta de nuevo.");
@@ -84,23 +98,36 @@ public class Principal {
     }
 
     private static void cargarDatosIniciales(Sistema sistema) {
-        Administrador admin1 = new Administrador("Pablo", "1234");
-        Administrador admin2 = new Administrador("Admin", "0000");
-        sistema.registrarAdministrador(admin1);
-        sistema.registrarAdministrador(admin2);
+        if (sistema.getAdministradores().isEmpty()) {
+            Administrador admin1 = new Administrador("Pablo", "1234");
+            Administrador admin2 = new Administrador("Admin", "0000");
+            sistema.registrarAdministrador(admin1);
+            sistema.registrarAdministrador(admin2);
+            archivoAdmins.guardar();
+        }
 
-        List<String> actores1 = new ArrayList<>();
-        actores1.add("Jack Black");
-        actores1.add("Dustin Hoffman");
-        Pelicula p1 = new Pelicula("Kung Fu Panda", "1:32", "A", "Animacion / Comedia", "Mark Osborne", actores1, "Po el panda sueña con ser maestro de kung fu.");
+        if (sistema.getCatalogoPeliculas().isEmpty()) {
+            List<String> actores1 = new ArrayList<>();
+            actores1.add("Jack Black");
+            actores1.add("Dustin Hoffman");
+            Pelicula p1 = new Pelicula("Kung Fu Panda", "1:32", "A", "Animacion / Comedia", "Mark Osborne", actores1, "Po el panda sueña con ser maestro de kung fu.");
 
-        List<String> actores2 = new ArrayList<>();
-        actores2.add("Robert Downey Jr.");
-        actores2.add("Gwyneth Paltrow");
-        Pelicula p2 = new Pelicula("Iron Man 2", "2:04", "B", "Accion", "Jon Favreau", actores2, "Tony Stark se enfrenta a nuevas amenazas.");
+            List<String> actores2 = new ArrayList<>();
+            actores2.add("Robert Downey Jr.");
+            actores2.add("Gwyneth Paltrow");
+            Pelicula p2 = new Pelicula("Iron Man 2", "2:04", "B", "Accion", "Jon Favreau", actores2, "Tony Stark se enfrenta a nuevas amenazas.");
 
-        admin1.registraPelicula(p1, sistema);
-        admin1.registraPelicula(p2, sistema);
+            sistema.agregarPelicula(p1);
+            sistema.agregarPelicula(p2);
+            archivoPelis.guardar();
+        }
+
+        Pelicula p1 = null;
+        try {
+            p1 = sistema.obtenerPelicula("Kung Fu Panda");
+        } catch (EntidadNoEncontradaException e) {
+            // Si no existe en catalogo, no se programa la funcion inicial
+        }
 
         Cine cine1 = new Cine("Cinepolis Centro");
         Sala sala1 = new Sala("Sala 1");
@@ -108,11 +135,13 @@ public class Principal {
         cine1.agregaSala("Sala 1", sala1);
         sistema.agregaCine(cine1);
 
-        Funcion f1 = new Funcion("2026-11-20", 18, 30, p1);
-        try {
-            sistema.programarFuncion("Cinepolis Centro", "Sala 1", f1);
-        } catch (EntidadNoEncontradaException | ConflictoHorarioException e) {
-            System.out.println("Aviso al inicializar: " + e.getMessage());
+        if (p1 != null) {
+            Funcion f1 = new Funcion("2026-11-20", 18, 30, p1);
+            try {
+                sistema.programarFuncion("Cinepolis Centro", "Sala 1", f1);
+            } catch (EntidadNoEncontradaException | ConflictoHorarioException e) {
+                System.out.println("Aviso al inicializar: " + e.getMessage());
+            }
         }
     }
 
@@ -137,6 +166,7 @@ public class Principal {
             Administrador nuevo = new Administrador(nombre.trim(), pin.trim());
             nuevo.validarPin(pin.trim());
             sistema.registrarAdministrador(nuevo);
+            archivoAdmins.guardar();
             System.out.println("¡Administrador '" + nombre + "' registrado con exito! Ya puedes iniciar sesion con tu PIN.");
         } catch (IllegalArgumentException e) {
             System.out.println("Error de registro: " + e.getMessage());
@@ -381,6 +411,7 @@ public class Principal {
 
         Pelicula p = new Pelicula(tit, dur, cla, gen, dir, new ArrayList<>(), "Sinopsis pendiente");
         sistema.agregarPelicula(p);
+        archivoPelis.guardar();
         System.out.println("Pelicula '" + tit + "' agregada al catalogo (HashMap)!");
     }
 
@@ -400,6 +431,7 @@ public class Principal {
         String tituloElim = scanner.nextLine();
         try {
             sistema.eliminarPelicula(tituloElim);
+            archivoPelis.guardar();
             System.out.println("Pelicula eliminada del catalogo.");
         } catch (EntidadNoEncontradaException ex) {
             System.out.println("Error: " + ex.getMessage());
