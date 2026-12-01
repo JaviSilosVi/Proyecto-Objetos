@@ -13,6 +13,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -222,6 +224,13 @@ public class VentanaCliente extends JFrame {
 
         // Cargar cine inicial
         actualizarCineSeleccionado();
+
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                sistema.guardarCambios();
+            }
+        });
     }
 
     private void actualizarCineSeleccionado() {
@@ -468,9 +477,9 @@ public class VentanaCliente extends JFrame {
         seleccion.add(asiento);
 
         try {
-            Boleto boleto = clienteActivo.comprarBoleto(fElegida, sElegida.getIdSala(), seleccion, pago);
+            Boleto boleto = clienteActivo.comprarBoleto(fElegida, sElegida.getIdSala(), seleccion, pago, sistema.getGestorVentas());
             if (boleto != null) {
-                sistema.registrarBoleto(boleto);
+                sistema.guardarCambios();
                 JOptionPane.showMessageDialog(this, 
                     "¡COMPRA REALIZADA CON ÉXITO!\n\n" +
                     "Película: " + pelicula.getTitulo() + "\n" +
@@ -493,6 +502,7 @@ public class VentanaCliente extends JFrame {
     }
 
     public void cerrarSesion() {
+        sistema.guardarCambios();
         this.dispose();
         if (this.ventanaLogin != null) {
             this.ventanaLogin.setVisible(true);

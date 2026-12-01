@@ -4,18 +4,14 @@ import java.util.List;
 
 public class Principal {
     private static Scanner scanner = new Scanner(System.in);
-    private static RepositorioArchivo archivoAdmins;
-    private static RepositorioArchivo archivoPelis;
 
     public static void main(String[] args) {
         Sistema sistema = new Sistema();
         sistema.inicia();
-        archivoAdmins = new ArchivoAdministradores(sistema);
-        archivoPelis = new ArchivoPeliculas(sistema);
+        sistema.activarPersistencia();
 
         try {
-            archivoAdmins.cargar();
-            archivoPelis.cargar();
+            sistema.cargarDatos();
         } catch (FormatoArchivoException e) {
             System.out.println("\n[ERROR DE ARCHIVO] " + e.getMessage());
         }
@@ -50,8 +46,7 @@ public class Principal {
                     menuCliente(sistema);
                     break;
                 case 5:
-                    archivoAdmins.guardar();
-                    archivoPelis.guardar();
+                    sistema.guardarCambios();
                     System.out.println("\nDatos guardados. Saliendo del programa. ¡Hasta pronto!");
                     break;
                 default:
@@ -98,12 +93,14 @@ public class Principal {
     }
 
     private static void cargarDatosIniciales(Sistema sistema) {
+        boolean huboCambios = false;
+
         if (sistema.getAdministradores().isEmpty()) {
             Administrador admin1 = new Administrador("Pablo", "1234");
             Administrador admin2 = new Administrador("Admin", "0000");
             sistema.registrarAdministrador(admin1);
             sistema.registrarAdministrador(admin2);
-            archivoAdmins.guardar();
+            huboCambios = true;
         }
 
         if (sistema.getCatalogoPeliculas().isEmpty()) {
@@ -119,29 +116,36 @@ public class Principal {
 
             sistema.agregarPelicula(p1);
             sistema.agregarPelicula(p2);
-            archivoPelis.guardar();
+            huboCambios = true;
         }
 
-        Pelicula p1 = null;
-        try {
-            p1 = sistema.obtenerPelicula("Kung Fu Panda");
-        } catch (EntidadNoEncontradaException e) {
-            // Si no existe en catalogo, no se programa la funcion inicial
-        }
-
-        Cine cine1 = new Cine("Cinepolis Centro");
-        Sala sala1 = new Sala("Sala 1");
-        sala1.generarAsientos(3, 4, "TRADICIONAL", 80.0);
-        cine1.agregaSala("Sala 1", sala1);
-        sistema.agregaCine(cine1);
-
-        if (p1 != null) {
-            Funcion f1 = new Funcion("2026-11-20", 18, 30, p1);
+        if (sistema.getCines().isEmpty()) {
+            Pelicula p1 = null;
             try {
-                sistema.programarFuncion("Cinepolis Centro", "Sala 1", f1);
-            } catch (EntidadNoEncontradaException | ConflictoHorarioException e) {
-                System.out.println("Aviso al inicializar: " + e.getMessage());
+                p1 = sistema.obtenerPelicula("Kung Fu Panda");
+            } catch (EntidadNoEncontradaException e) {
+                // Si no existe en catalogo, no se programa la funcion inicial
             }
+
+            Cine cine1 = new Cine("Cinepolis Centro");
+            Sala sala1 = new Sala("Sala 1");
+            sala1.generarAsientos(3, 4, "TRADICIONAL", 80.0);
+            cine1.agregaSala("Sala 1", sala1);
+            sistema.agregaCine(cine1);
+
+            if (p1 != null) {
+                Funcion f1 = new Funcion("2026-11-20", 18, 30, p1);
+                try {
+                    sistema.programarFuncion("Cinepolis Centro", "Sala 1", f1);
+                } catch (EntidadNoEncontradaException | ConflictoHorarioException e) {
+                    System.out.println("Aviso al inicializar: " + e.getMessage());
+                }
+            }
+            huboCambios = true;
+        }
+
+        if (huboCambios) {
+            sistema.guardarCambios();
         }
     }
 
@@ -166,7 +170,7 @@ public class Principal {
             Administrador nuevo = new Administrador(nombre.trim(), pin.trim());
             nuevo.validarPin(pin.trim());
             sistema.registrarAdministrador(nuevo);
-            archivoAdmins.guardar();
+            sistema.guardarCambios();
             System.out.println("¡Administrador '" + nombre + "' registrado con exito! Ya puedes iniciar sesion con tu PIN.");
         } catch (IllegalArgumentException e) {
             System.out.println("Error de registro: " + e.getMessage());
@@ -271,6 +275,7 @@ public class Principal {
             System.out.println("Ese cine ya se encuentra registrado.");
         } catch (EntidadNoEncontradaException ex) {
             sistema.agregaCine(new Cine(nombre));
+            sistema.guardarCambios();
             System.out.println("¡Cine '" + nombre + "' registrado con exito en el mapa!");
         }
     }
@@ -291,6 +296,7 @@ public class Principal {
         String cineEliminar = scanner.nextLine();
         try {
             sistema.eliminarCine(cineEliminar);
+            sistema.guardarCambios();
             System.out.println("Cine eliminado correctamente.");
         } catch (EntidadNoEncontradaException ex) {
             System.out.println("Error: " + ex.getMessage());
@@ -325,6 +331,7 @@ public class Principal {
             switch (op) {
                 case 1:
                     agregarSala(cine);
+                    sistema.guardarCambios();
                     break;
                 case 2:
                     listarSalas(cine);
@@ -411,7 +418,7 @@ public class Principal {
 
         Pelicula p = new Pelicula(tit, dur, cla, gen, dir, new ArrayList<>(), "Sinopsis pendiente");
         sistema.agregarPelicula(p);
-        archivoPelis.guardar();
+        sistema.guardarCambios();
         System.out.println("Pelicula '" + tit + "' agregada al catalogo (HashMap)!");
     }
 
@@ -431,7 +438,7 @@ public class Principal {
         String tituloElim = scanner.nextLine();
         try {
             sistema.eliminarPelicula(tituloElim);
-            archivoPelis.guardar();
+            sistema.guardarCambios();
             System.out.println("Pelicula eliminada del catalogo.");
         } catch (EntidadNoEncontradaException ex) {
             System.out.println("Error: " + ex.getMessage());
@@ -502,6 +509,7 @@ public class Principal {
         try {
             Funcion nuevaFuncion = new Funcion(fecha, hrs, min, peliElegida);
             salaElegida.programarFuncion(nuevaFuncion);
+            sistema.guardarCambios();
             System.out.println("¡Funcion programada exitosamente!");
             System.out.println("  • Cine: " + cineElegido.getNombreCine());
             System.out.println("  • Sala: " + salaElegida.getIdSala());
@@ -733,6 +741,7 @@ public class Principal {
         try {
             Boleto b = cliente.comprarBoleto(funcEncontrada, salaEncontrada.getIdSala(), seleccion, metodo, sistema.getGestorVentas());
             if (b != null) {
+                sistema.guardarCambios();
                 System.out.println("\n========================================");
                 System.out.println("       ¡COMPRA REALIZADA CON EXITO!     ");
                 System.out.println("========================================");

@@ -10,12 +10,30 @@ public class Sistema {
     private GestorCines gestorCines;
     private CatalogoPeliculas catalogoPeliculas;
     private GestorVentas gestorVentas;
+    private GestorPersistencia persistencia;
 
     public Sistema() {
         this.servicioAuth = new ServicioAutenticacion();
         this.gestorCines = new GestorCines();
         this.catalogoPeliculas = new CatalogoPeliculas();
         this.gestorVentas = new GestorVentas();
+        this.persistencia = null;
+    }
+
+    public void activarPersistencia() {
+        this.persistencia = new GestorPersistencia(this);
+    }
+
+    public void cargarDatos() throws FormatoArchivoException {
+        if (this.persistencia != null) {
+            this.persistencia.cargarTodo();
+        }
+    }
+
+    public void guardarCambios() {
+        if (this.persistencia != null) {
+            this.persistencia.guardarTodo();
+        }
     }
 
     public boolean inicia() {

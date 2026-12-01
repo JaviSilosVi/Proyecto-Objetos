@@ -10,6 +10,8 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 public class VentanaLogin extends JFrame {
     private Sistema sistema;
@@ -168,6 +170,7 @@ public class VentanaLogin extends JFrame {
                     Administrador nuevoAdmin = new Administrador(nuevoNombre.trim(), nuevoPin.trim());
                     nuevoAdmin.validarPin(nuevoPin.trim());
                     sistema.registrarAdministrador(nuevoAdmin);
+                    sistema.guardarCambios();
                     JOptionPane.showMessageDialog(VentanaLogin.this, 
                         "¡Administrador '" + nuevoNombre.trim() + "' registrado con éxito!\nYa puedes iniciar sesión con tu PIN.", 
                         "Registro Exitoso", 
@@ -179,6 +182,13 @@ public class VentanaLogin extends JFrame {
                         "Error de Validación", 
                         JOptionPane.ERROR_MESSAGE);
                 }
+            }
+        });
+
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                sistema.guardarCambios();
             }
         });
     }

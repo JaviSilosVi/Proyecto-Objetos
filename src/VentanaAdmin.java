@@ -13,6 +13,8 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 
 public class VentanaAdmin extends JFrame {
@@ -246,6 +248,13 @@ public class VentanaAdmin extends JFrame {
 
         // Mostrar Cines por defecto al abrir
         mostrarCines();
+
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                sistema.guardarCambios();
+            }
+        });
     }
 
     // ==========================================
@@ -319,6 +328,7 @@ public class VentanaAdmin extends JFrame {
                 String nombreCine = JOptionPane.showInputDialog(this, "Nombre del nuevo Cine (ej. Cinemex Plaza):");
                 if (nombreCine != null && !nombreCine.trim().isEmpty()) {
                     sistema.agregaCine(new Cine(nombreCine.trim()));
+                    sistema.guardarCambios();
                     JOptionPane.showMessageDialog(this, "¡Cine '" + nombreCine.trim() + "' registrado exitosamente!");
                     mostrarCines();
                 }
@@ -372,6 +382,7 @@ public class VentanaAdmin extends JFrame {
                 Sala nuevaSala = new Sala(idSala);
                 nuevaSala.generarAsientos(filas, cols, "TRADICIONAL", precio);
                 cineSeleccionado.agregaSala(idSala, nuevaSala);
+                sistema.guardarCambios();
 
                 JOptionPane.showMessageDialog(this, "¡Sala '" + idSala + "' agregada con " + (filas * cols) + " asientos!");
                 mostrarSalas();
@@ -406,6 +417,7 @@ public class VentanaAdmin extends JFrame {
             Pelicula peli = new Pelicula(tit, txtDuracion.getText().trim(), txtClasif.getText().trim(), 
                 txtGenero.getText().trim(), txtDirector.getText().trim(), new ArrayList<>(), "Sinopsis pendiente");
             sistema.agregarPelicula(peli);
+            sistema.guardarCambios();
             JOptionPane.showMessageDialog(this, "¡Película '" + tit + "' agregada al catálogo!");
             mostrarPeliculas();
         }
@@ -450,6 +462,7 @@ public class VentanaAdmin extends JFrame {
 
                 Funcion nuevaF = new Funcion(fecha, hora, min, peli);
                 sala.programarFuncion(nuevaF); // Lanza ConflictoHorarioException si se empalma
+                sistema.guardarCambios();
 
                 JOptionPane.showMessageDialog(this, "¡Función programada con éxito en " + sala.getIdSala() + " a las " + hora + ":" + (min < 10 ? "0" + min : min) + " hrs!");
                 mostrarFunciones();
@@ -479,6 +492,7 @@ public class VentanaAdmin extends JFrame {
                 String nombreCine = (String) modeloTabla.getValueAt(fila, 0);
                 try {
                     sistema.eliminarCine(nombreCine); // throws EntidadNoEncontradaException
+                    sistema.guardarCambios();
                     JOptionPane.showMessageDialog(this, "Cine '" + nombreCine + "' eliminado con éxito.");
                     if (cineSeleccionado != null && cineSeleccionado.getNombreCine().equalsIgnoreCase(nombreCine)) {
                         cineSeleccionado = null;
@@ -497,6 +511,7 @@ public class VentanaAdmin extends JFrame {
                 String idSala = (String) modeloTabla.getValueAt(fila, 0);
                 try {
                     cineSeleccionado.eliminaSala(idSala); // throws EntidadNoEncontradaException
+                    sistema.guardarCambios();
                     JOptionPane.showMessageDialog(this, "Sala '" + idSala + "' eliminada con éxito.");
                     mostrarSalas();
                 } catch (EntidadNoEncontradaException ex) {
@@ -508,6 +523,7 @@ public class VentanaAdmin extends JFrame {
                 String titulo = (String) modeloTabla.getValueAt(fila, 0);
                 try {
                     sistema.eliminarPelicula(titulo); // throws EntidadNoEncontradaException
+                    sistema.guardarCambios();
                     JOptionPane.showMessageDialog(this, "Película '" + titulo + "' eliminada del catálogo.");
                     mostrarPeliculas();
                 } catch (EntidadNoEncontradaException ex) {
@@ -524,6 +540,7 @@ public class VentanaAdmin extends JFrame {
                 try {
                     Sala s = cineSeleccionado.obtenerSala(salaId);
                     if (s.cancelarFuncion(fechaF, horaInt)) {
+                        sistema.guardarCambios();
                         JOptionPane.showMessageDialog(this, "Función cancelada con éxito.");
                         mostrarFunciones();
                     } else {
@@ -537,6 +554,7 @@ public class VentanaAdmin extends JFrame {
     }
 
     public void cerrarSesion() {
+        sistema.guardarCambios();
         this.dispose(); // Cierra esta ventana
         if (this.ventanaLogin != null) {
             this.ventanaLogin.setVisible(true); // Vuelve a mostrar el Login
