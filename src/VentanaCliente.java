@@ -13,6 +13,8 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
@@ -194,6 +196,32 @@ public class VentanaCliente extends JFrame {
             }
         };
         btnBuscar.addActionListener(accionBuscar);
+
+        // Autocompletado en vivo al escribir en comboBuscador
+        JTextField editorBuscador = (JTextField) comboBuscador.getEditor().getEditorComponent();
+        editorBuscador.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyReleased(KeyEvent e) {
+                int code = e.getKeyCode();
+                if (code == KeyEvent.VK_UP || code == KeyEvent.VK_DOWN || code == KeyEvent.VK_ENTER || code == KeyEvent.VK_ESCAPE) {
+                    return;
+                }
+                String texto = editorBuscador.getText();
+                comboBuscador.removeAllItems();
+                List<Pelicula> disponibles = obtenerPeliculasEnFunciones();
+                for (Pelicula p : disponibles) {
+                    if (texto.trim().isEmpty() || p.getTitulo().toLowerCase().contains(texto.trim().toLowerCase())) {
+                        comboBuscador.addItem(p.getTitulo());
+                    }
+                }
+                editorBuscador.setText(texto);
+                if (!texto.trim().isEmpty() && comboBuscador.getItemCount() > 0) {
+                    comboBuscador.showPopup();
+                } else {
+                    comboBuscador.hidePopup();
+                }
+            }
+        });
 
         // Filtrar Películas en funciones
         btnFiltrar.addActionListener(new ActionListener() {
