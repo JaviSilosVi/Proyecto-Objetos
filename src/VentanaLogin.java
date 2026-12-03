@@ -1,4 +1,5 @@
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -61,15 +62,31 @@ public class VentanaLogin extends JFrame {
         btnCliente.setFont(new Font("Arial", Font.BOLD, 13));
         this.add(btnCliente);
 
+        // Selector rápido de Administradores registrados
+        JLabel lblAdmins = new JLabel("Admins");
+        lblAdmins.setBounds(160, 212, 60, 25);
+        lblAdmins.setForeground(new Color(180, 220, 255));
+        lblAdmins.setFont(new Font("Arial", Font.BOLD, 11));
+        this.add(lblAdmins);
+
+        JComboBox<String> comboAdmins = new JComboBox<>();
+        comboAdmins.addItem("-- Seleccionar --");
+        for (Administrador a : sistema.getAdministradores().values()) {
+            comboAdmins.addItem(a.getNombre());
+        }
+        comboAdmins.setBounds(230, 212, 170, 24);
+        comboAdmins.setFont(new Font("Arial", Font.PLAIN, 12));
+        this.add(comboAdmins);
+
         // Campo Usuario
         JLabel lblUser = new JLabel("Usuario");
-        lblUser.setBounds(160, 240, 60, 25);
+        lblUser.setBounds(160, 246, 60, 25);
         lblUser.setForeground(Color.WHITE);
         lblUser.setFont(new Font("Arial", Font.BOLD, 12));
         this.add(lblUser);
 
         JTextField txtUsuario = new JTextField();
-        txtUsuario.setBounds(230, 240, 170, 25);
+        txtUsuario.setBounds(230, 246, 170, 25);
         txtUsuario.setBackground(new Color(20, 25, 50));
         txtUsuario.setForeground(Color.WHITE);
         txtUsuario.setCaretColor(Color.WHITE);
@@ -77,13 +94,13 @@ public class VentanaLogin extends JFrame {
 
         // Campo PIN
         JLabel lblPin = new JLabel("PIN");
-        lblPin.setBounds(160, 275, 60, 25);
+        lblPin.setBounds(160, 280, 60, 25);
         lblPin.setForeground(Color.WHITE);
         lblPin.setFont(new Font("Arial", Font.BOLD, 12));
         this.add(lblPin);
 
         JPasswordField txtPin = new JPasswordField();
-        txtPin.setBounds(230, 275, 170, 25);
+        txtPin.setBounds(230, 280, 170, 25);
         txtPin.setBackground(new Color(20, 25, 50));
         txtPin.setForeground(Color.WHITE);
         txtPin.setCaretColor(Color.WHITE);
@@ -91,11 +108,23 @@ public class VentanaLogin extends JFrame {
 
         // Botón Ingresar
         JButton btnIngresar = new JButton("Ingresar");
-        btnIngresar.setBounds(240, 315, 150, 35);
+        btnIngresar.setBounds(240, 320, 150, 35);
         btnIngresar.setBackground(new Color(30, 100, 220));
         btnIngresar.setForeground(Color.WHITE);
         btnIngresar.setFont(new Font("Arial", Font.BOLD, 13));
         this.add(btnIngresar);
+
+        // Al seleccionar del menú desplegable, llenar campo usuario
+        comboAdmins.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String seleccionado = (String) comboAdmins.getSelectedItem();
+                if (seleccionado != null && !seleccionado.equals("-- Seleccionar --")) {
+                    txtUsuario.setText(seleccionado);
+                    txtPin.requestFocus();
+                }
+            }
+        });
 
         // Botón Registrar Admin (esquina inferior derecha)
         JButton btnRegistrarAdmin = new JButton("+ Nuevo Admin");
@@ -171,6 +200,8 @@ public class VentanaLogin extends JFrame {
                     nuevoAdmin.validarPin(nuevoPin.trim());
                     sistema.registrarAdministrador(nuevoAdmin);
                     sistema.guardarCambios();
+                    comboAdmins.addItem(nuevoAdmin.getNombre());
+                    comboAdmins.setSelectedItem(nuevoAdmin.getNombre());
                     JOptionPane.showMessageDialog(VentanaLogin.this, 
                         "¡Administrador '" + nuevoNombre.trim() + "' registrado con éxito!\nYa puedes iniciar sesión con tu PIN.", 
                         "Registro Exitoso", 

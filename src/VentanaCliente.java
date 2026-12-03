@@ -5,6 +5,8 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import java.awt.Color;
@@ -33,6 +35,7 @@ public class VentanaCliente extends JFrame {
 
     // Componentes visuales
     private JComboBox<String> comboCines;
+    private JComboBox<String> comboBuscador;
     private JLabel lblPeliculaActual;
     private JPanel panelCuadricula;
 
@@ -84,13 +87,13 @@ public class VentanaCliente extends JFrame {
         lblPregunta.setFont(new Font("Arial", Font.BOLD, 12));
         this.add(lblPregunta);
 
-        JTextField txtBuscador = new JTextField();
-        txtBuscador.setBounds(180, 90, 215, 26);
-        txtBuscador.setBackground(new Color(20, 30, 50));
-        txtBuscador.setForeground(Color.WHITE);
-        txtBuscador.setCaretColor(Color.WHITE);
-        txtBuscador.setFont(new Font("Arial", Font.PLAIN, 12));
-        this.add(txtBuscador);
+        comboBuscador = new JComboBox<>();
+        comboBuscador.setEditable(true);
+        comboBuscador.setBounds(180, 90, 215, 26);
+        comboBuscador.setBackground(new Color(20, 30, 50));
+        comboBuscador.setForeground(Color.BLACK);
+        comboBuscador.setFont(new Font("Arial", Font.PLAIN, 12));
+        this.add(comboBuscador);
 
         JButton btnBuscar = new JButton("Buscar");
         btnBuscar.setBounds(405, 90, 85, 26);
@@ -98,6 +101,13 @@ public class VentanaCliente extends JFrame {
         btnBuscar.setForeground(Color.WHITE);
         btnBuscar.setFont(new Font("Arial", Font.BOLD, 11));
         this.add(btnBuscar);
+
+        JButton btnFiltrar = new JButton("Filtrar");
+        btnFiltrar.setBounds(498, 90, 95, 26);
+        btnFiltrar.setBackground(new Color(35, 110, 120));
+        btnFiltrar.setForeground(Color.WHITE);
+        btnFiltrar.setFont(new Font("Arial", Font.BOLD, 11));
+        this.add(btnFiltrar);
 
         // Indicador de película seleccionada
         lblPeliculaActual = new JLabel("Película seleccionada: (Haz clic en una película abajo)");
@@ -135,6 +145,13 @@ public class VentanaCliente extends JFrame {
         btnCartelera.setFont(new Font("Arial", Font.BOLD, 11));
         this.add(btnCartelera);
 
+        JButton btnMisBoletos = new JButton("Ver Boletos Comprados");
+        btnMisBoletos.setBounds(450, 340, 220, 35);
+        btnMisBoletos.setBackground(new Color(80, 60, 120));
+        btnMisBoletos.setForeground(Color.WHITE);
+        btnMisBoletos.setFont(new Font("Arial", Font.BOLD, 11));
+        this.add(btnMisBoletos);
+
         // Botón Cerrar Sesión
         JButton btnCerrarSesion = new JButton("Cerrar sesion");
         btnCerrarSesion.setBounds(550, 440, 120, 30);
@@ -159,9 +176,10 @@ public class VentanaCliente extends JFrame {
         ActionListener accionBuscar = new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                String criterio = txtBuscador.getText().trim();
+                Object item = comboBuscador.getEditor().getItem();
+                String criterio = (item != null) ? item.toString().trim() : "";
                 if (criterio.isEmpty()) {
-                    JOptionPane.showMessageDialog(VentanaCliente.this, "Escribe el título de la película a buscar.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.showMessageDialog(VentanaCliente.this, "Selecciona o escribe el título de la película a buscar.", "Aviso", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
                 try {
@@ -176,7 +194,14 @@ public class VentanaCliente extends JFrame {
             }
         };
         btnBuscar.addActionListener(accionBuscar);
-        txtBuscador.addActionListener(accionBuscar);
+
+        // Filtrar Películas en funciones
+        btnFiltrar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                abrirDialogoFiltro();
+            }
+        });
 
         // Revisar Horario
         btnHorario.addActionListener(new ActionListener() {
@@ -215,6 +240,14 @@ public class VentanaCliente extends JFrame {
             }
         });
 
+        // Ver Boletos Comprados
+        btnMisBoletos.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                mostrarBoletosComprados();
+            }
+        });
+
         btnCerrarSesion.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -243,12 +276,20 @@ public class VentanaCliente extends JFrame {
             }
         }
         cargarCuadriculaPeliculas();
+        actualizarComboBuscador();
     }
 
-    private void cargarCuadriculaPeliculas() {
-        panelCuadricula.removeAll();
+    private void actualizarComboBuscador() {
+        if (comboBuscador == null) return;
+        comboBuscador.removeAllItems();
+        List<Pelicula> disponibles = obtenerPeliculasEnFunciones();
+        for (Pelicula p : disponibles) {
+            comboBuscador.addItem(p.getTitulo());
+        }
+        comboBuscador.setSelectedIndex(-1);
+    }
 
-        // Obtener películas con funciones en este cine (o del catálogo si no hay funciones aún)
+    private List<Pelicula> obtenerPeliculasEnFunciones() {
         Set<Pelicula> peliculasCine = new HashSet<>();
         if (cineSeleccionado != null) {
             for (Sala sala : cineSeleccionado.getSalas().values()) {
@@ -257,13 +298,18 @@ public class VentanaCliente extends JFrame {
                 }
             }
         }
-
-        List<Pelicula> listaMostrar;
         if (!peliculasCine.isEmpty()) {
-            listaMostrar = new ArrayList<>(peliculasCine);
-        } else {
-            listaMostrar = new ArrayList<>(sistema.getCatalogoPeliculas().values());
+            return new ArrayList<>(peliculasCine);
         }
+        return new ArrayList<>(sistema.getCatalogoPeliculas().values());
+    }
+
+    private void cargarCuadriculaPeliculas() {
+        renderizarCuadricula(obtenerPeliculasEnFunciones());
+    }
+
+    private void renderizarCuadricula(List<Pelicula> listaMostrar) {
+        panelCuadricula.removeAll();
 
         int[][] posiciones = {
             {10, 10}, {130, 10},
@@ -284,7 +330,111 @@ public class VentanaCliente extends JFrame {
             seleccionarPelicula(listaMostrar.get(0));
         } else {
             peliculaSeleccionada = null;
-            lblPeliculaActual.setText("No hay películas disponibles en este cine.");
+            lblPeliculaActual.setText("No hay películas disponibles con ese criterio.");
+        }
+    }
+
+    private void abrirDialogoFiltro() {
+        List<Pelicula> baseFunciones = obtenerPeliculasEnFunciones();
+        if (baseFunciones.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No hay películas disponibles para filtrar.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String[] criterios = {"Mostrar Todas", "Por Clasificacion", "Por Genero", "Por Actor"};
+        JComboBox<String> comboCriterio = new JComboBox<>(criterios);
+        JComboBox<String> comboValor = new JComboBox<>();
+        comboValor.addItem("-- Todas --");
+        comboValor.setEnabled(false);
+
+        comboCriterio.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String crit = (String) comboCriterio.getSelectedItem();
+                comboValor.removeAllItems();
+                if ("Mostrar Todas".equals(crit)) {
+                    comboValor.addItem("-- Todas --");
+                    comboValor.setEnabled(false);
+                    return;
+                }
+
+                comboValor.setEnabled(true);
+                Set<String> valoresUnicos = new HashSet<>();
+                for (Pelicula p : baseFunciones) {
+                    if ("Por Clasificacion".equals(crit) && p.getClasificacion() != null && !p.getClasificacion().trim().isEmpty()) {
+                        valoresUnicos.add(p.getClasificacion().trim());
+                    } else if ("Por Genero".equals(crit) && p.getGenero() != null && !p.getGenero().trim().isEmpty()) {
+                        valoresUnicos.add(p.getGenero().trim());
+                    } else if ("Por Actor".equals(crit) && p.getActores() != null) {
+                        for (String actor : p.getActores()) {
+                            if (actor != null && !actor.trim().isEmpty()) {
+                                valoresUnicos.add(actor.trim());
+                            }
+                        }
+                    }
+                }
+
+                if (valoresUnicos.isEmpty()) {
+                    comboValor.addItem("(Sin datos disponibles)");
+                    comboValor.setEnabled(false);
+                } else {
+                    List<String> ordenados = new ArrayList<>(valoresUnicos);
+                    Collections.sort(ordenados);
+                    for (String val : ordenados) {
+                        comboValor.addItem(val);
+                    }
+                }
+            }
+        });
+
+        Object[] formulario = {
+            "Filtrar películas en cartelera/funciones:", comboCriterio,
+            "Selecciona una opción disponible:", comboValor
+        };
+
+        int opcion = JOptionPane.showConfirmDialog(this, formulario, "Filtro de Búsqueda", JOptionPane.OK_CANCEL_OPTION);
+        if (opcion != JOptionPane.OK_OPTION) return;
+
+        String criterio = (String) comboCriterio.getSelectedItem();
+        if ("Mostrar Todas".equals(criterio)) {
+            renderizarCuadricula(baseFunciones);
+            return;
+        }
+
+        String valor = (String) comboValor.getSelectedItem();
+        if (valor == null || valor.startsWith("(") || valor.startsWith("--")) {
+            return;
+        }
+
+        List<Pelicula> filtradas = new ArrayList<>();
+        if ("Por Clasificacion".equals(criterio)) {
+            List<Pelicula> porClasif = sistema.buscarPeliculasPorClasificacion(valor);
+            for (Pelicula p : baseFunciones) {
+                if (porClasif.contains(p)) {
+                    filtradas.add(p);
+                }
+            }
+        } else if ("Por Actor".equals(criterio)) {
+            List<Pelicula> porActor = sistema.buscarPeliculasPorActor(valor);
+            for (Pelicula p : baseFunciones) {
+                if (porActor.contains(p)) {
+                    filtradas.add(p);
+                }
+            }
+        } else if ("Por Genero".equals(criterio)) {
+            for (Pelicula p : baseFunciones) {
+                if (p.getGenero() != null && p.getGenero().toLowerCase().contains(valor.toLowerCase())) {
+                    filtradas.add(p);
+                }
+            }
+        }
+
+        if (filtradas.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                "No se encontraron películas en funciones que coincidan con '" + valor + "'.",
+                "Sin Resultados", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            renderizarCuadricula(filtradas);
         }
     }
 
@@ -421,20 +571,33 @@ public class VentanaCliente extends JFrame {
         });
 
         StringBuilder croquis = new StringBuilder("DISTRIBUCIÓN DE ASIENTOS (" + sElegida.getIdSala() + "):\n\n");
+        List<String> asientosDisponibles = new ArrayList<>();
         int contador = 0;
         for (Asiento a : listaAsientosFuncion) {
             croquis.append("[").append(a.getIdentificador()).append(" : ").append(a.getEstadoAsiento()).append("]  ");
+            if ("DISPONIBLE".equalsIgnoreCase(a.getEstadoAsiento())) {
+                asientosDisponibles.add(a.getIdentificador());
+            }
             contador++;
             if (contador % 4 == 0) {
                 croquis.append("\n");
             }
         }
 
-        String asientoDeseado = JOptionPane.showInputDialog(this, 
-            croquis.toString() + "\n\nIngresa el identificador del asiento que deseas comprar (ej. A1):");
-        if (asientoDeseado == null || asientoDeseado.trim().isEmpty()) return;
+        if (asientosDisponibles.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Lo sentimos, todos los asientos de esta función están vendidos.", "Sala Llena", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
-        asientoDeseado = asientoDeseado.trim().toUpperCase();
+        JComboBox<String> comboAsientos = new JComboBox<>(asientosDisponibles.toArray(new String[0]));
+        Object[] panelAsiento = {
+            croquis.toString() + "\n\nSelecciona un asiento disponible:",
+            comboAsientos
+        };
+        int opcAsiento = JOptionPane.showConfirmDialog(this, panelAsiento, "Selección de Asiento", JOptionPane.OK_CANCEL_OPTION);
+        if (opcAsiento != JOptionPane.OK_OPTION) return;
+
+        String asientoDeseado = (String) comboAsientos.getSelectedItem();
         Asiento asiento = fElegida.obtenerAsiento(asientoDeseado);
 
         if (asiento == null) {
@@ -449,13 +612,16 @@ public class VentanaCliente extends JFrame {
             return;
         }
 
-        // Selección de método de pago
+        // Selección de método de pago con menú desplegable
         String[] metodos = {"Tarjeta de Crédito", "Paypal", "Transferencia Electrónica"};
-        String metodoElegido = (String) JOptionPane.showInputDialog(this, 
-            "Precio a pagar: $" + asiento.getPrecio() + "\nSelecciona el Método de Pago:", 
-            "Método de Pago", 
-            JOptionPane.QUESTION_MESSAGE, null, metodos, metodos[0]);
-        if (metodoElegido == null) return;
+        JComboBox<String> comboMetodo = new JComboBox<>(metodos);
+        Object[] panelPago = {
+            "Precio a pagar: $" + asiento.getPrecio() + "\nSelecciona el Método de Pago:",
+            comboMetodo
+        };
+        int opcPago = JOptionPane.showConfirmDialog(this, panelPago, "Método de Pago", JOptionPane.OK_CANCEL_OPTION);
+        if (opcPago != JOptionPane.OK_OPTION) return;
+        String metodoElegido = (String) comboMetodo.getSelectedItem();
 
         MetodoDePago pago;
         if (metodoElegido.equals("Paypal")) {
@@ -499,6 +665,27 @@ public class VentanaCliente extends JFrame {
                 "Error en el Pago: " + ex.getMessage(), 
                 "Pago Rechazado", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void mostrarBoletosComprados() {
+        List<Boleto> boletos = sistema.getBoletosVendidos();
+        if (boletos == null || boletos.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                "Aún no se han registrado boletos comprados en esta sesión.",
+                "Mis Boletos", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        StringBuilder sb = new StringBuilder("=== BOLETOS COMPRADOS (" + boletos.size() + ") ===\n\n");
+        for (int i = 0; i < boletos.size(); i++) {
+            sb.append("--- BOLETO #").append(i + 1).append(" ---\n");
+            sb.append(FormateadorBoleto.generarTextoBoleto(boletos.get(i))).append("\n\n");
+        }
+
+        JTextArea area = new JTextArea(sb.toString(), 15, 38);
+        area.setEditable(false);
+        JScrollPane scroll = new JScrollPane(area);
+        JOptionPane.showMessageDialog(this, scroll, "Historial de Boletos Comprados", JOptionPane.INFORMATION_MESSAGE);
     }
 
     public void cerrarSesion() {

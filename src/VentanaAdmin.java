@@ -1,4 +1,5 @@
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -35,6 +36,7 @@ public class VentanaAdmin extends JFrame {
     private JButton btnPeliculas;
     private JButton btnFunciones;
     private JButton btnAnadir;
+    private JButton btnModificar;
     private JButton btnEliminar;
 
     public VentanaAdmin(Sistema sistema, Administrador admin, VentanaLogin ventanaLogin) {
@@ -136,7 +138,7 @@ public class VentanaAdmin extends JFrame {
 
         // Botón "Seleccionar Cine" (para vincular las salas y funciones al cine marcado en la tabla)
         JButton btnSeleccionarCine = new JButton("Usar Cine marcado");
-        btnSeleccionarCine.setBounds(210, 375, 160, 30);
+        btnSeleccionarCine.setBounds(210, 375, 130, 30);
         btnSeleccionarCine.setBackground(new Color(40, 100, 70));
         btnSeleccionarCine.setForeground(Color.WHITE);
         btnSeleccionarCine.setFont(new Font("Arial", Font.BOLD, 11));
@@ -144,15 +146,23 @@ public class VentanaAdmin extends JFrame {
 
         // Botón "Añadir"
         btnAnadir = new JButton("+ Añadir");
-        btnAnadir.setBounds(385, 375, 120, 30);
+        btnAnadir.setBounds(345, 375, 115, 30);
         btnAnadir.setBackground(new Color(30, 80, 130));
         btnAnadir.setForeground(Color.WHITE);
         btnAnadir.setFont(new Font("Arial", Font.BOLD, 11));
         this.add(btnAnadir);
 
+        // Botón "Modificar" (ubicado entre Añadir y Eliminar)
+        btnModificar = new JButton("Modificar");
+        btnModificar.setBounds(465, 375, 120, 30);
+        btnModificar.setBackground(new Color(165, 105, 20));
+        btnModificar.setForeground(Color.WHITE);
+        btnModificar.setFont(new Font("Arial", Font.BOLD, 11));
+        this.add(btnModificar);
+
         // Botón "Eliminar" (con manejo de excepciones defensivas)
         btnEliminar = new JButton("- Eliminar");
-        btnEliminar.setBounds(515, 375, 120, 30);
+        btnEliminar.setBounds(590, 375, 120, 30);
         btnEliminar.setBackground(new Color(120, 40, 40));
         btnEliminar.setForeground(Color.WHITE);
         btnEliminar.setFont(new Font("Arial", Font.BOLD, 11));
@@ -232,6 +242,13 @@ public class VentanaAdmin extends JFrame {
             }
         });
 
+        btnModificar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ejecutarModificar();
+            }
+        });
+
         btnEliminar.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -264,6 +281,7 @@ public class VentanaAdmin extends JFrame {
     private void mostrarCines() {
         seccionActual = "CINES";
         btnAnadir.setText("+ Añadir Cine");
+        btnModificar.setText("Modificar Cine");
         btnEliminar.setText("- Eliminar Cine");
 
         String[] columnas = {"Nombre del Cine", "Total de Salas Registradas"};
@@ -278,6 +296,7 @@ public class VentanaAdmin extends JFrame {
         if (cineSeleccionado == null) return;
         seccionActual = "SALAS";
         btnAnadir.setText("+ Añadir Sala");
+        btnModificar.setText("Modificar Sala");
         btnEliminar.setText("- Eliminar Sala");
 
         String[] columnas = {"ID Sala", "Tipo de Sala", "Total Asientos", "Precio Base"};
@@ -291,6 +310,7 @@ public class VentanaAdmin extends JFrame {
     private void mostrarPeliculas() {
         seccionActual = "PELICULAS";
         btnAnadir.setText("+ Añadir Película");
+        btnModificar.setText("Modificar Película");
         btnEliminar.setText("- Eliminar Película");
 
         String[] columnas = {"Título", "Clasificación", "Duración", "Género"};
@@ -305,6 +325,7 @@ public class VentanaAdmin extends JFrame {
         if (cineSeleccionado == null) return;
         seccionActual = "FUNCIONES";
         btnAnadir.setText("+ Programar Función");
+        btnModificar.setText("Modificar Función");
         btnEliminar.setText("- Cancelar Función");
 
         String[] columnas = {"Sala", "Película Proyectada", "Fecha", "Horario"};
@@ -360,12 +381,15 @@ public class VentanaAdmin extends JFrame {
         JTextField txtId = new JTextField();
         JTextField txtFilas = new JTextField();
         JTextField txtCols = new JTextField();
+        String[] tiposSala = {"TRADICIONAL", "VIP", "3D", "IMAX"};
+        JComboBox<String> comboTipo = new JComboBox<>(tiposSala);
         JTextField txtPrecio = new JTextField();
 
         Object[] formulario = {
             "ID de la Sala (ej. Sala 2):", txtId,
             "Número de Filas:", txtFilas,
             "Asientos por Fila:", txtCols,
+            "Tipo de Sala:", comboTipo,
             "Precio Base ($):", txtPrecio
         };
 
@@ -375,16 +399,17 @@ public class VentanaAdmin extends JFrame {
                 String idSala = txtId.getText().trim();
                 int filas = Integer.parseInt(txtFilas.getText().trim());
                 int cols = Integer.parseInt(txtCols.getText().trim());
+                String tipo = (String) comboTipo.getSelectedItem();
                 double precio = Double.parseDouble(txtPrecio.getText().trim());
 
                 if (idSala.isEmpty()) throw new IllegalArgumentException("El ID de la sala no puede estar vacío.");
 
                 Sala nuevaSala = new Sala(idSala);
-                nuevaSala.generarAsientos(filas, cols, "TRADICIONAL", precio);
+                nuevaSala.generarAsientos(filas, cols, tipo, precio);
                 cineSeleccionado.agregaSala(idSala, nuevaSala);
                 sistema.guardarCambios();
 
-                JOptionPane.showMessageDialog(this, "¡Sala '" + idSala + "' agregada con " + (filas * cols) + " asientos!");
+                JOptionPane.showMessageDialog(this, "¡Sala '" + idSala + "' (" + tipo + ") agregada con " + (filas * cols) + " asientos!");
                 mostrarSalas();
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Error en los datos de la sala: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
@@ -395,15 +420,18 @@ public class VentanaAdmin extends JFrame {
     private void abrirDialogoNuevaPelicula() {
         JTextField txtTitulo = new JTextField();
         JTextField txtDuracion = new JTextField();
-        JTextField txtClasif = new JTextField();
-        JTextField txtGenero = new JTextField();
+        String[] clasificaciones = {"A", "B", "B15", "C"};
+        JComboBox<String> comboClasif = new JComboBox<>(clasificaciones);
+        String[] generos = {"Accion", "Animacion / Comedia", "Comedia", "Drama", "Terror", "Ciencia Ficcion", "Aventura"};
+        JComboBox<String> comboGenero = new JComboBox<>(generos);
+        comboGenero.setEditable(true);
         JTextField txtDirector = new JTextField();
 
         Object[] formulario = {
             "Título de la Película:", txtTitulo,
             "Duración (ej. 2:05):", txtDuracion,
-            "Clasificación (A, B, C):", txtClasif,
-            "Género:", txtGenero,
+            "Clasificación:", comboClasif,
+            "Género:", comboGenero,
             "Director:", txtDirector
         };
 
@@ -414,8 +442,10 @@ public class VentanaAdmin extends JFrame {
                 JOptionPane.showMessageDialog(this, "El título no puede estar vacío.", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            Pelicula peli = new Pelicula(tit, txtDuracion.getText().trim(), txtClasif.getText().trim(), 
-                txtGenero.getText().trim(), txtDirector.getText().trim(), new ArrayList<>(), "Sinopsis pendiente");
+            String clasif = (String) comboClasif.getSelectedItem();
+            String genero = comboGenero.getSelectedItem() != null ? comboGenero.getSelectedItem().toString().trim() : "";
+            Pelicula peli = new Pelicula(tit, txtDuracion.getText().trim(), clasif,
+                genero, txtDirector.getText().trim(), new ArrayList<>(), "Sinopsis pendiente");
             sistema.agregarPelicula(peli);
             sistema.guardarCambios();
             JOptionPane.showMessageDialog(this, "¡Película '" + tit + "' agregada al catálogo!");
@@ -433,15 +463,19 @@ public class VentanaAdmin extends JFrame {
             return;
         }
 
-        JTextField txtSala = new JTextField();
-        JTextField txtPelicula = new JTextField();
+        String[] salasDisponibles = cineSeleccionado.getSalas().keySet().toArray(new String[0]);
+        JComboBox<String> comboSala = new JComboBox<>(salasDisponibles);
+
+        String[] pelisDisponibles = sistema.getCatalogoPeliculas().keySet().toArray(new String[0]);
+        JComboBox<String> comboPelicula = new JComboBox<>(pelisDisponibles);
+
         JTextField txtFecha = new JTextField();
         JTextField txtHora = new JTextField();
         JTextField txtMinutos = new JTextField();
 
         Object[] formulario = {
-            "ID de la Sala en este cine:", txtSala,
-            "Título de la Película:", txtPelicula,
+            "Sala en este cine:", comboSala,
+            "Película a proyectar:", comboPelicula,
             "Fecha (AAAA-MM-DD):", txtFecha,
             "Hora (0-23):", txtHora,
             "Minutos (0-59):", txtMinutos
@@ -450,8 +484,8 @@ public class VentanaAdmin extends JFrame {
         int opcion = JOptionPane.showConfirmDialog(this, formulario, "Programar Función", JOptionPane.OK_CANCEL_OPTION);
         if (opcion == JOptionPane.OK_OPTION) {
             try {
-                String idSala = txtSala.getText().trim();
-                String titPeli = txtPelicula.getText().trim();
+                String idSala = (String) comboSala.getSelectedItem();
+                String titPeli = (String) comboPelicula.getSelectedItem();
                 String fecha = txtFecha.getText().trim();
                 int hora = Integer.parseInt(txtHora.getText().trim());
                 int min = Integer.parseInt(txtMinutos.getText().trim());
@@ -473,6 +507,251 @@ public class VentanaAdmin extends JFrame {
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Datos inválidos: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
+        }
+    }
+
+    // ==========================================
+    // DIÁLOGOS DE MODIFICAR CON VALORES ACTUALES
+    // ==========================================
+
+    private void ejecutarModificar() {
+        int fila = tabla.getSelectedRow();
+        if (fila < 0) {
+            JOptionPane.showMessageDialog(this, "Por favor selecciona una fila de la tabla para modificar.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        switch (seccionActual) {
+            case "CINES":
+                modificarCineSeleccionado(fila);
+                break;
+            case "SALAS":
+                modificarSalaSeleccionada(fila);
+                break;
+            case "PELICULAS":
+                modificarPeliculaSeleccionada(fila);
+                break;
+            case "FUNCIONES":
+                modificarFuncionSeleccionada(fila);
+                break;
+        }
+    }
+
+    private void modificarCineSeleccionado(int fila) {
+        String nombreActual = (String) modeloTabla.getValueAt(fila, 0);
+        try {
+            Cine cineActual = sistema.obtenerCine(nombreActual);
+            JTextField txtNuevoNombre = new JTextField(cineActual.getNombreCine());
+
+            Object[] formulario = {
+                "Nombre actual: " + cineActual.getNombreCine(),
+                "Nuevo nombre del Cine:", txtNuevoNombre
+            };
+
+            int opcion = JOptionPane.showConfirmDialog(this, formulario, "Modificar Cine", JOptionPane.OK_CANCEL_OPTION);
+            if (opcion == JOptionPane.OK_OPTION) {
+                String nuevoNombre = txtNuevoNombre.getText().trim();
+                if (nuevoNombre.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "El nombre no puede estar vacío.", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                cineActual.setNombreCine(nuevoNombre);
+                sistema.modificarCine(nombreActual, cineActual);
+                sistema.guardarCambios();
+
+                if (cineSeleccionado != null && cineSeleccionado == cineActual) {
+                    lblSubtitulo.setText("Cine activo: " + cineSeleccionado.getNombreCine().toUpperCase());
+                }
+                JOptionPane.showMessageDialog(this, "¡Cine modificado con éxito a '" + nuevoNombre + "'!");
+                mostrarCines();
+            }
+        } catch (EntidadNoEncontradaException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void modificarSalaSeleccionada(int fila) {
+        if (cineSeleccionado == null) return;
+        String idActual = (String) modeloTabla.getValueAt(fila, 0);
+
+        try {
+            Sala salaActual = cineSeleccionado.obtenerSala(idActual);
+
+            JTextField txtNuevoId = new JTextField(salaActual.getIdSala());
+            JTextField txtFilas = new JTextField(String.valueOf(salaActual.getFilas()));
+            JTextField txtCols = new JTextField(String.valueOf(salaActual.getAsientosPorFila()));
+            String[] tiposSala = {"TRADICIONAL", "VIP", "3D", "IMAX"};
+            JComboBox<String> comboTipo = new JComboBox<>(tiposSala);
+            comboTipo.setSelectedItem(salaActual.getTipoSala());
+            JTextField txtPrecio = new JTextField(String.valueOf(salaActual.getPrecioBase()));
+
+            Object[] formulario = {
+                "Valores actuales -> ID: " + salaActual.getIdSala() + " | Tipo: " + salaActual.getTipoSala() + " | Precio: $" + salaActual.getPrecioBase(),
+                "Nuevo ID de Sala:", txtNuevoId,
+                "Número de Filas:", txtFilas,
+                "Asientos por Fila:", txtCols,
+                "Tipo de Sala:", comboTipo,
+                "Precio Base ($):", txtPrecio
+            };
+
+            int opcion = JOptionPane.showConfirmDialog(this, formulario, "Modificar Sala (" + idActual + ")", JOptionPane.OK_CANCEL_OPTION);
+            if (opcion == JOptionPane.OK_OPTION) {
+                String nuevoId = txtNuevoId.getText().trim();
+                int filas = Integer.parseInt(txtFilas.getText().trim());
+                int cols = Integer.parseInt(txtCols.getText().trim());
+                String nuevoTipo = (String) comboTipo.getSelectedItem();
+                double nuevoPrecio = Double.parseDouble(txtPrecio.getText().trim());
+
+                if (nuevoId.isEmpty()) throw new IllegalArgumentException("El ID no puede estar vacío.");
+
+                Sala salaActualizada = new Sala(nuevoId);
+                salaActualizada.generarAsientos(filas, cols, nuevoTipo, nuevoPrecio);
+                salaActualizada.setProgramacion(salaActual.getProgramacion());
+
+                cineSeleccionado.modificaSala(idActual, nuevoId, salaActualizada);
+                sistema.guardarCambios();
+
+                JOptionPane.showMessageDialog(this, "¡Sala modificada con éxito!");
+                mostrarSalas();
+            }
+        } catch (EntidadNoEncontradaException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Datos inválidos: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void modificarPeliculaSeleccionada(int fila) {
+        String tituloActual = (String) modeloTabla.getValueAt(fila, 0);
+
+        try {
+            Pelicula peliActual = sistema.obtenerPelicula(tituloActual);
+
+            JTextField txtTitulo = new JTextField(peliActual.getTitulo());
+            JTextField txtDuracion = new JTextField(peliActual.getDuracion());
+            String[] clasificaciones = {"A", "B", "B15", "C"};
+            JComboBox<String> comboClasif = new JComboBox<>(clasificaciones);
+            comboClasif.setSelectedItem(peliActual.getClasificacion());
+
+            String[] generos = {"Accion", "Animacion / Comedia", "Comedia", "Drama", "Terror", "Ciencia Ficcion", "Aventura"};
+            JComboBox<String> comboGenero = new JComboBox<>(generos);
+            comboGenero.setEditable(true);
+            comboGenero.setSelectedItem(peliActual.getGenero());
+
+            JTextField txtDirector = new JTextField(peliActual.getDirector());
+
+            Object[] formulario = {
+                "Película actual: " + peliActual.getTitulo() + " (" + peliActual.getClasificacion() + ")",
+                "Nuevo Título:", txtTitulo,
+                "Nueva Duración:", txtDuracion,
+                "Nueva Clasificación:", comboClasif,
+                "Nuevo Género:", comboGenero,
+                "Nuevo Director:", txtDirector
+            };
+
+            int opcion = JOptionPane.showConfirmDialog(this, formulario, "Modificar Película", JOptionPane.OK_CANCEL_OPTION);
+            if (opcion == JOptionPane.OK_OPTION) {
+                String nuevoTit = txtTitulo.getText().trim();
+                if (nuevoTit.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "El título no puede estar vacío.", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                String clasif = (String) comboClasif.getSelectedItem();
+                String genero = comboGenero.getSelectedItem() != null ? comboGenero.getSelectedItem().toString().trim() : "";
+
+                Pelicula modificada = new Pelicula(
+                    nuevoTit,
+                    txtDuracion.getText().trim(),
+                    clasif,
+                    genero,
+                    txtDirector.getText().trim(),
+                    peliActual.getActores(),
+                    peliActual.getSinopsis()
+                );
+
+                sistema.modificarPelicula(tituloActual, modificada);
+                sistema.guardarCambios();
+
+                JOptionPane.showMessageDialog(this, "¡Película '" + nuevoTit + "' actualizada con éxito!");
+                mostrarPeliculas();
+            }
+        } catch (EntidadNoEncontradaException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void modificarFuncionSeleccionada(int fila) {
+        if (cineSeleccionado == null) return;
+        String salaIdActual = (String) modeloTabla.getValueAt(fila, 0);
+        String fechaActual = (String) modeloTabla.getValueAt(fila, 2);
+        String horaStr = (String) modeloTabla.getValueAt(fila, 3);
+        int horaActual = Integer.parseInt(horaStr.split(":")[0]);
+
+        try {
+            Sala salaActual = cineSeleccionado.obtenerSala(salaIdActual);
+            Funcion funcionActual = null;
+            for (Funcion f : salaActual.getProgramacion()) {
+                if (f.getFecha().equals(fechaActual) && f.getHorarioHrs() == horaActual) {
+                    funcionActual = f;
+                    break;
+                }
+            }
+
+            if (funcionActual == null) {
+                JOptionPane.showMessageDialog(this, "No se encontró la función seleccionada.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            String[] salasDisponibles = cineSeleccionado.getSalas().keySet().toArray(new String[0]);
+            JComboBox<String> comboSala = new JComboBox<>(salasDisponibles);
+            comboSala.setSelectedItem(salaIdActual);
+
+            String[] pelisDisponibles = sistema.getCatalogoPeliculas().keySet().toArray(new String[0]);
+            JComboBox<String> comboPelicula = new JComboBox<>(pelisDisponibles);
+            comboPelicula.setSelectedItem(funcionActual.getPeliculaProyectada().getTitulo());
+
+            JTextField txtFecha = new JTextField(funcionActual.getFecha());
+            JTextField txtHora = new JTextField(String.valueOf(funcionActual.getHorarioHrs()));
+            JTextField txtMin = new JTextField(String.valueOf(funcionActual.getHorarioMin()));
+
+            Object[] formulario = {
+                "Función actual -> " + funcionActual.getPeliculaProyectada().getTitulo() + " | " + salaIdActual + " | " + fechaActual + " " + horaStr,
+                "Nueva Sala:", comboSala,
+                "Nueva Película:", comboPelicula,
+                "Nueva Fecha (AAAA-MM-DD):", txtFecha,
+                "Nueva Hora (0-23):", txtHora,
+                "Nuevos Minutos (0-59):", txtMin
+            };
+
+            int opcion = JOptionPane.showConfirmDialog(this, formulario, "Modificar Función", JOptionPane.OK_CANCEL_OPTION);
+            if (opcion == JOptionPane.OK_OPTION) {
+                String nuevaSalaId = (String) comboSala.getSelectedItem();
+                String nuevaPeliTit = (String) comboPelicula.getSelectedItem();
+                String nuevaFecha = txtFecha.getText().trim();
+                int nuevaHora = Integer.parseInt(txtHora.getText().trim());
+                int nuevoMin = Integer.parseInt(txtMin.getText().trim());
+
+                Sala nuevaSala = cineSeleccionado.obtenerSala(nuevaSalaId);
+                Pelicula nuevaPeli = sistema.obtenerPelicula(nuevaPeliTit);
+                Funcion nuevaF = new Funcion(nuevaFecha, nuevaHora, nuevoMin, nuevaPeli);
+
+                // Quitar temporalmente la anterior, intentar programar la nueva y revertir si hay conflicto
+                salaActual.cancelarFuncion(funcionActual);
+                try {
+                    nuevaSala.programarFuncion(nuevaF);
+                    sistema.guardarCambios();
+                    JOptionPane.showMessageDialog(this, "¡Función modificada con éxito!");
+                    mostrarFunciones();
+                } catch (ConflictoHorarioException ex) {
+                    // Revertir para no perder la funcion original
+                    salaActual.programarFuncion(funcionActual);
+                    JOptionPane.showMessageDialog(this, "Conflicto de Horario: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        } catch (EntidadNoEncontradaException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Datos inválidos: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
