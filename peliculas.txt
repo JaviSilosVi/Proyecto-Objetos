@@ -1,2 +1,5 @@
 Iron Man 2,2:04,B,Accion,Jon Favreau,Tony Stark se enfrenta a nuevas amenazas.
+PacificRim,1:55,A,Accion,Guillermo del Toro,Sinopsis pendiente
 Kung Fu Panda,1:32,A,Animacion / Comedia,Mark Osborne,Po el panda sueña con ser maestro de kung fu.
+Transformers 1,1:45,A,Accion,Michael Bay,Sinopsis pendiente
+Transformers 2,2:05,A,Accion,Michael Bay,Sinopsis pendiente
