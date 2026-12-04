@@ -92,7 +92,7 @@ public class VentanaCliente extends JFrame {
         comboBuscador = new JComboBox<>();
         comboBuscador.setEditable(true);
         comboBuscador.setBounds(180, 90, 215, 26);
-        comboBuscador.setBackground(new Color(20, 30, 50));
+        comboBuscador.setBackground(Color.WHITE);
         comboBuscador.setForeground(Color.BLACK);
         comboBuscador.setFont(new Font("Arial", Font.PLAIN, 12));
         this.add(comboBuscador);
@@ -199,6 +199,9 @@ public class VentanaCliente extends JFrame {
 
         // Autocompletado en vivo al escribir en comboBuscador
         JTextField editorBuscador = (JTextField) comboBuscador.getEditor().getEditorComponent();
+        editorBuscador.setBackground(Color.WHITE);
+        editorBuscador.setForeground(Color.BLACK);
+        editorBuscador.setCaretColor(Color.BLACK);
         editorBuscador.addKeyListener(new KeyAdapter() {
             @Override
             public void keyReleased(KeyEvent e) {
