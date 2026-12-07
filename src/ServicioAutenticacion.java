@@ -2,7 +2,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Servicio con Responsabilidad Única (SRP):
+ * Servicio con Responsabilidad Única (
  * Gestiona exclusivamente el registro de administradores y la verificación de PINs.
  */
 public class ServicioAutenticacion {
