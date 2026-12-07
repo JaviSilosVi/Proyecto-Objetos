@@ -2,7 +2,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Fachada (Facade) que coordina los submódulos del sistema:
+ * Fachada  que coordina los submódulos del sistema:
  * ServicioAutenticacion, GestorCines, CatalogoPeliculas y GestorVentas.
  */
 public class Sistema {
