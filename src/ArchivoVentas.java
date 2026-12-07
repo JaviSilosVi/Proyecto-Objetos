@@ -8,16 +8,27 @@ import java.util.Scanner;
 
 /**
  * Persistencia en archivo de texto para el historial de boletos vendidos por cliente (ventas.txt).
+ *
+ * @author Pablo de Jesús Salazar Rioú y Javier Silos Villegas
+ * @version 2.0
  */
 public class ArchivoVentas implements RepositorioArchivo {
     private Sistema sistema;
     private String rutaArchivo;
 
+    /**
+     * Constructor del repositorio de ventas.
+     *
+     * @param sistema Instancia del sistema.
+     */
     public ArchivoVentas(Sistema sistema) {
         this.sistema = sistema;
         this.rutaArchivo = "ventas.txt";
     }
 
+    /**
+     * Guarda el historial de boletos vendidos en el archivo ventas.txt.
+     */
     @Override
     public void guardar() {
         try {
@@ -48,6 +59,11 @@ public class ArchivoVentas implements RepositorioArchivo {
         }
     }
 
+    /**
+     * Carga el historial de ventas desde ventas.txt hacia el sistema.
+     *
+     * @throws FormatoArchivoException Si alguna línea del archivo está corrupta.
+     */
     @Override
     public void cargar() throws FormatoArchivoException {
         File archivo = new File(this.rutaArchivo);

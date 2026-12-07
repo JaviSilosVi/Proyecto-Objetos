@@ -45,6 +45,13 @@ public class VentanaAdmin extends JFrame {
     private JButton btnModificar;
     private JButton btnEliminar;
 
+    /**
+     * Constructor del panel de administración.
+     *
+     * @param sistema Instancia principal del sistema.
+     * @param admin Administrador autenticado que inició sesión.
+     * @param ventanaLogin Referencia a la ventana de login para regresar al cerrar sesión.
+     */
     public VentanaAdmin(Sistema sistema, Administrador admin, VentanaLogin ventanaLogin) {
         this.sistema = sistema;
         this.adminActivo = admin;
@@ -871,6 +878,10 @@ public class VentanaAdmin extends JFrame {
         }
     }
 
+    /**
+     * Guarda los cambios en archivos de texto, cierra la ventana de administración
+     * y vuelve a mostrar la ventana de inicio de sesión.
+     */
     public void cerrarSesion() {
         sistema.guardarCambios();
         this.dispose(); // Cierra esta ventana

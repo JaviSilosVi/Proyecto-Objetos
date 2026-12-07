@@ -23,6 +23,11 @@ import java.awt.event.WindowEvent;
 public class VentanaLogin extends JFrame {
     private Sistema sistema;
 
+    /**
+     * Constructor de la ventana de Login. Construye la interfaz de acceso para administradores y clientes.
+     *
+     * @param sistema Instancia principal del sistema de cines.
+     */
     public VentanaLogin(Sistema sistema) {
         this.sistema = sistema;
 
@@ -241,6 +246,9 @@ public class VentanaLogin extends JFrame {
         });
     }
 
+    /**
+     * Solicita el nombre del cliente y abre la ventana de cartelera interactiva.
+     */
     public void abrirVentanaCliente() {
         String nombre = JOptionPane.showInputDialog(this, "Ingresa tu nombre para ver tus boletos y cartelera:", "Acceso de Cliente", JOptionPane.QUESTION_MESSAGE);
         if (nombre == null) {

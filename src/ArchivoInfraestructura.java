@@ -6,16 +6,27 @@ import java.util.Scanner;
 
 /**
  * Persistencia en archivo de texto para Cines, Salas, Funciones y Asientos vendidos (infraestructura.txt).
+ *
+ * @author Pablo de Jesús Salazar Rioú y Javier Silos Villegas
+ * @version 2.0
  */
 public class ArchivoInfraestructura implements RepositorioArchivo {
     private Sistema sistema;
     private String rutaArchivo;
 
+    /**
+     * Constructor del repositorio de infraestructura.
+     *
+     * @param sistema Instancia del sistema.
+     */
     public ArchivoInfraestructura(Sistema sistema) {
         this.sistema = sistema;
         this.rutaArchivo = "infraestructura.txt";
     }
 
+    /**
+     * Guarda la jerarquía completa de cines, salas, funciones y asientos vendidos en infraestructura.txt.
+     */
     @Override
     public void guardar() {
         try {
@@ -51,6 +62,11 @@ public class ArchivoInfraestructura implements RepositorioArchivo {
         }
     }
 
+    /**
+     * Reconstruye desde infraestructura.txt los cines, salas, funciones y asientos vendidos.
+     *
+     * @throws FormatoArchivoException Si alguna línea del archivo está corrupta o incompleta.
+     */
     @Override
     public void cargar() throws FormatoArchivoException {
         File archivo = new File(this.rutaArchivo);
