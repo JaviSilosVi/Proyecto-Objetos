@@ -1,6 +1,12 @@
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Representa una pelicula registrada en el catalogo del sistema.
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class Pelicula {
     private String titulo;
     private String duracion;

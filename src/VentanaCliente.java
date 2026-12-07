@@ -29,6 +29,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Ventana grafica de cartelera interactiva, filtros, mapa visual de asientos y compra de boletos.
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class VentanaCliente extends JFrame {
     private Sistema sistema;
     private Cliente clienteActivo;

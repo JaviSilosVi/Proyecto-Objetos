@@ -1,3 +1,9 @@
+/**
+ * Implementacion de pago mediante cuenta de PayPal.
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class Paypal implements MetodoDePago {
     private String correo;
 

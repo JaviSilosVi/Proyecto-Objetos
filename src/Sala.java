@@ -4,6 +4,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.ArrayList;
 
+/**
+ * Modela una sala fisica de cine con su matriz de asientos y programacion de funciones.
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class Sala {
     private Map<String, Asiento> asientos;
     private List<Funcion> programacion;

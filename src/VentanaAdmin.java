@@ -18,6 +18,12 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 
+/**
+ * Panel grafico de administracion para gestionar Cines, Salas, Peliculas y Funciones.
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class VentanaAdmin extends JFrame {
     private Sistema sistema;
     private Administrador adminActivo;
@@ -347,12 +353,22 @@ public class VentanaAdmin extends JFrame {
         switch (seccionActual) {
             case "CINES":
                 String nombreCine = JOptionPane.showInputDialog(this, "Nombre del nuevo Cine (ej. Cinemex Plaza):");
-                if (nombreCine != null && !nombreCine.trim().isEmpty()) {
-                    sistema.agregaCine(new Cine(nombreCine.trim()));
-                    sistema.guardarCambios();
-                    JOptionPane.showMessageDialog(this, "¡Cine '" + nombreCine.trim() + "' registrado exitosamente!");
-                    mostrarCines();
+                if (nombreCine == null) return;
+                nombreCine = nombreCine.trim();
+                if (nombreCine.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "El nombre del cine no puede estar vacío.", "Error de Validación", JOptionPane.ERROR_MESSAGE);
+                    return;
                 }
+                for (Cine c : sistema.getCines().values()) {
+                    if (c.getNombreCine().equalsIgnoreCase(nombreCine)) {
+                        JOptionPane.showMessageDialog(this, "Ya existe un cine registrado con el nombre '" + nombreCine + "'.", "Cine Duplicado", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                }
+                sistema.agregaCine(new Cine(nombreCine));
+                sistema.guardarCambios();
+                JOptionPane.showMessageDialog(this, "¡Cine '" + nombreCine + "' registrado exitosamente!");
+                mostrarCines();
                 break;
 
             case "SALAS":
@@ -403,6 +419,11 @@ public class VentanaAdmin extends JFrame {
                 double precio = Double.parseDouble(txtPrecio.getText().trim());
 
                 if (idSala.isEmpty()) throw new IllegalArgumentException("El ID de la sala no puede estar vacío.");
+                for (String key : cineSeleccionado.getSalas().keySet()) {
+                    if (key.equalsIgnoreCase(idSala)) {
+                        throw new IllegalArgumentException("Ya existe una sala con el ID '" + idSala + "' en este cine.");
+                    }
+                }
 
                 Sala nuevaSala = new Sala(idSala);
                 nuevaSala.generarAsientos(filas, cols, tipo, precio);
@@ -440,12 +461,22 @@ public class VentanaAdmin extends JFrame {
             String tit = txtTitulo.getText().trim();
             String dur = txtDuracion.getText().trim();
             String dir = txtDirector.getText().trim();
-            if (tit.isEmpty() || dur.isEmpty() || dir.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Todos los campos (Título, Duración y Director) son obligatorios.", "Datos Incompletos", JOptionPane.ERROR_MESSAGE);
+            String genero = comboGenero.getSelectedItem() != null ? comboGenero.getSelectedItem().toString().trim() : "";
+            if (tit.isEmpty() || dur.isEmpty() || dir.isEmpty() || genero.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Todos los campos (Título, Duración, Género y Director) son obligatorios.", "Datos Incompletos", JOptionPane.ERROR_MESSAGE);
                 return;
             }
+            if (!dur.matches("\\d{1,2}:\\d{2}")) {
+                JOptionPane.showMessageDialog(this, "La duración debe tener el formato H:MM (ej. 1:45 o 2:05).", "Formato Inválido", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            for (Pelicula pExist : sistema.getCatalogoPeliculas().values()) {
+                if (pExist.getTitulo().equalsIgnoreCase(tit)) {
+                    JOptionPane.showMessageDialog(this, "Ya existe una película registrada con el título '" + tit + "'.", "Película Duplicada", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+            }
             String clasif = (String) comboClasif.getSelectedItem();
-            String genero = comboGenero.getSelectedItem() != null ? comboGenero.getSelectedItem().toString().trim() : "";
             Pelicula peli = new Pelicula(tit, dur, clasif,
                 genero, dir, new ArrayList<>(), "Sinopsis pendiente");
             sistema.agregarPelicula(peli);
@@ -656,12 +687,16 @@ public class VentanaAdmin extends JFrame {
                 String nuevoTit = txtTitulo.getText().trim();
                 String nuevaDur = txtDuracion.getText().trim();
                 String nuevoDir = txtDirector.getText().trim();
-                if (nuevoTit.isEmpty() || nuevaDur.isEmpty() || nuevoDir.isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "Título, Duración y Director no pueden estar vacíos.", "Datos Incompletos", JOptionPane.ERROR_MESSAGE);
+                String genero = comboGenero.getSelectedItem() != null ? comboGenero.getSelectedItem().toString().trim() : "";
+                if (nuevoTit.isEmpty() || nuevaDur.isEmpty() || nuevoDir.isEmpty() || genero.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Título, Duración, Género y Director no pueden estar vacíos.", "Datos Incompletos", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                if (!nuevaDur.matches("\\d{1,2}:\\d{2}")) {
+                    JOptionPane.showMessageDialog(this, "La duración debe tener el formato H:MM (ej. 1:45 o 2:05).", "Formato Inválido", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
                 String clasif = (String) comboClasif.getSelectedItem();
-                String genero = comboGenero.getSelectedItem() != null ? comboGenero.getSelectedItem().toString().trim() : "";
 
                 Pelicula modificada = new Pelicula(
                     nuevoTit,

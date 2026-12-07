@@ -1,6 +1,12 @@
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Representa una sucursal de cine que administra sus salas y programacion de funciones.
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class Cine {
     private String nombreCine;
     private Map<String, Sala> salas;

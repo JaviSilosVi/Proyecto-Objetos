@@ -2,6 +2,12 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * Representa el comprobante de compra de boletos de cine para un cliente.
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class Boleto {
     private Pelicula informacionPelicula;
     private String informacionSala;

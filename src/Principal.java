@@ -2,6 +2,12 @@ import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Punto de entrada principal de la aplicacion de gestion de cines (consola y GUI).
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class Principal {
     private static Scanner scanner = new Scanner(System.in);
 
