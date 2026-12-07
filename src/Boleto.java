@@ -2,6 +2,12 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * Representa el comprobante de compra de boletos de cine para un cliente.
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class Boleto {
     private Pelicula informacionPelicula;
     private String informacionSala;
@@ -9,6 +15,7 @@ public class Boleto {
     private List<Asiento> asientosAsignados;
     private double totalPagado;
     private MetodoDePago metodoPago;
+    private String nombreCliente;
 
     public Boleto(Pelicula informacionPelicula, String informacionSala, Funcion informacionFuncion, List<Asiento> asientosAsignados, MetodoDePago metodoPago) {
         this.informacionPelicula = informacionPelicula;
@@ -20,7 +27,18 @@ public class Boleto {
             this.asientosAsignados = new ArrayList<>();
         }
         this.metodoPago = metodoPago;
+        this.nombreCliente = "Invitado";
         this.totalPagado = this.calcularTotal();
+    }
+
+    public String getNombreCliente() {
+        return nombreCliente;
+    }
+
+    public void setNombreCliente(String nombreCliente) {
+        if (nombreCliente != null && !nombreCliente.trim().isEmpty()) {
+            this.nombreCliente = nombreCliente.trim();
+        }
     }
 
     public Pelicula getInformacionPelicula() {

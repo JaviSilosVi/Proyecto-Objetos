@@ -1,3 +1,10 @@
+/**
+ * Representa a un administrador del sistema de cines con credenciales de PIN.
+ * Permite validar acceso y gestionar peliculas, cines, salas y funciones.
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class Administrador extends Usuario {
     private String pinAcceso;
 
@@ -12,6 +19,12 @@ public class Administrador extends Usuario {
 
     public void setPinAcceso(String pinAcceso) {
         this.pinAcceso = pinAcceso;
+    }
+
+    public static void validarFormatoPin(String pin) {
+        if (pin == null || !pin.trim().matches("\\d{4}")) {
+            throw new IllegalArgumentException("El PIN debe tener exactamente 4 dígitos numéricos (ej. 1234).");
+        }
     }
 
     public boolean validarPin(String pinIngresado) {

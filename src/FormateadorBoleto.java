@@ -13,6 +13,9 @@ public class FormateadorBoleto {
         }
 
         String texto = "   Boletos A Comprar           \n";
+        if (boleto.getNombreCliente() != null) {
+            texto = texto + "Cliente: " + boleto.getNombreCliente() + "\n";
+        }
         if (boleto.getInformacionPelicula() != null) {
             texto = texto + "Pelicula: " + boleto.getInformacionPelicula().getTitulo() + "\n";
             texto = texto + "Clasificacion: " + boleto.getInformacionPelicula().getClasificacion() + "\n";

@@ -1,3 +1,9 @@
+/**
+ * Implementacion de pago mediante transferencia bancaria o CLABE.
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class TransferenciaElectronica implements MetodoDePago {
     private String cuentaBancaria;
 

@@ -45,11 +45,11 @@ public class GestorVentas {
         // 4. Crear boleto y guardarlo en el historial
         Boleto nuevoBoleto = new Boleto(funcion.getPeliculaProyectada(), idSala, funcion, seleccion, metodoPago);
         nuevoBoleto.setTotalPagado(total);
-        registrarBoleto(nuevoBoleto);
-
         if (cliente != null) {
+            nuevoBoleto.setNombreCliente(cliente.getNombre());
             System.out.println("Compra exitosa para el cliente " + cliente.getNombre());
         }
+        registrarBoleto(nuevoBoleto);
         return nuevoBoleto;
     }
 

@@ -1,3 +1,9 @@
+/**
+ * Representa una butaca individual dentro de una sala o funcion de cine.
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class Asiento {
     private String identificador;
     private String tipoAsiento;

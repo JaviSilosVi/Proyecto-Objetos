@@ -14,6 +14,12 @@ import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
+/**
+ * Ventana inicial de inicio de sesion para administradores y acceso de clientes.
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class VentanaLogin extends JFrame {
     private Sistema sistema;
 
@@ -190,14 +196,25 @@ public class VentanaLogin extends JFrame {
             @Override
             public void actionPerformed(ActionEvent e) {
                 String nuevoNombre = JOptionPane.showInputDialog(VentanaLogin.this, "Ingresa el nombre del nuevo Administrador:");
-                if (nuevoNombre == null || nuevoNombre.trim().isEmpty()) return;
+                if (nuevoNombre == null) return;
+                if (nuevoNombre.trim().isEmpty()) {
+                    JOptionPane.showMessageDialog(VentanaLogin.this, "El nombre del administrador no puede estar vacío.", "Error de Validación", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
 
-                String nuevoPin = JOptionPane.showInputDialog(VentanaLogin.this, "Crea un PIN secreto (mínimo 4 caracteres):");
-                if (nuevoPin == null || nuevoPin.trim().isEmpty()) return;
+                String nuevoPin = JOptionPane.showInputDialog(VentanaLogin.this, "Crea un PIN secreto (exactamente 4 dígitos numéricos):");
+                if (nuevoPin == null) return;
+                if (nuevoPin.trim().isEmpty()) {
+                    JOptionPane.showMessageDialog(VentanaLogin.this, "El PIN no puede estar vacío.", "Error de Validación", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
 
                 try {
+                    if (sistema.getAdministradores().containsKey(nuevoNombre.trim().toLowerCase())) {
+                        throw new IllegalArgumentException("Ya existe un administrador registrado con el nombre '" + nuevoNombre.trim() + "'.");
+                    }
+                    Administrador.validarFormatoPin(nuevoPin.trim());
                     Administrador nuevoAdmin = new Administrador(nuevoNombre.trim(), nuevoPin.trim());
-                    nuevoAdmin.validarPin(nuevoPin.trim());
                     sistema.registrarAdministrador(nuevoAdmin);
                     sistema.guardarCambios();
                     comboAdmins.addItem(nuevoAdmin.getNombre());
@@ -225,7 +242,14 @@ public class VentanaLogin extends JFrame {
     }
 
     public void abrirVentanaCliente() {
-        Cliente cliente = new Cliente("Cliente Invitado");
+        String nombre = JOptionPane.showInputDialog(this, "Ingresa tu nombre para ver tus boletos y cartelera:", "Acceso de Cliente", JOptionPane.QUESTION_MESSAGE);
+        if (nombre == null) {
+            return; // Canceló
+        }
+        if (nombre.trim().isEmpty()) {
+            nombre = "Invitado";
+        }
+        Cliente cliente = new Cliente(nombre.trim());
         VentanaCliente ventanaCliente = new VentanaCliente(this.sistema, cliente, this);
         ventanaCliente.setVisible(true);
         this.setVisible(false); // Ocultar la ventana de Login

@@ -2,6 +2,12 @@ import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Punto de entrada principal de la aplicacion de gestion de cines (consola y GUI).
+ *
+ * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @version 2.0
+ */
 public class Principal {
     private static Scanner scanner = new Scanner(System.in);
 
@@ -164,11 +170,11 @@ public class Principal {
             return;
         }
 
-        System.out.print("Crea tu PIN secreto de acceso (minimo 4 digitos): ");
+        System.out.print("Crea tu PIN secreto de acceso (exactamente 4 digitos): ");
         String pin = scanner.nextLine();
         try {
+            Administrador.validarFormatoPin(pin.trim());
             Administrador nuevo = new Administrador(nombre.trim(), pin.trim());
-            nuevo.validarPin(pin.trim());
             sistema.registrarAdministrador(nuevo);
             sistema.guardarCambios();
             System.out.println("¡Administrador '" + nombre + "' registrado con exito! Ya puedes iniciar sesion con tu PIN.");
