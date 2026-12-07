@@ -32,7 +32,7 @@ import java.util.Set;
 /**
  * Ventana grafica de cartelera interactiva, filtros, mapa visual de asientos y compra de boletos.
  *
- * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @author Pablo de Jesús Salazar Rioú y Javier Silos Villegas
  * @version 2.0
  */
 public class VentanaCliente extends JFrame {

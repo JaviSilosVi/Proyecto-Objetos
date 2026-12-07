@@ -17,7 +17,7 @@ import java.awt.event.WindowEvent;
 /**
  * Ventana inicial de inicio de sesion para administradores y acceso de clientes.
  *
- * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @author Pablo de Jesús Salazar Rioú y Javier Silos Villegas
  * @version 2.0
  */
 public class VentanaLogin extends JFrame {

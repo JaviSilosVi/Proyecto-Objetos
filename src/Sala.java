@@ -7,7 +7,7 @@ import java.util.ArrayList;
 /**
  * Modela una sala fisica de cine con su matriz de asientos y programacion de funciones.
  *
- * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @author Pablo de Jesús Salazar Rioú y Javier Silos Villegas
  * @version 2.0
  */
 public class Sala {
