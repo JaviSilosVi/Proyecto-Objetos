@@ -21,7 +21,7 @@ import java.util.ArrayList;
 /**
  * Panel grafico de administracion para gestionar Cines, Salas, Peliculas y Funciones.
  *
- * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @author Pablo de Jesús Salazar Rioú y Javier Silos Villegas
  * @version 2.0
  */
 public class VentanaAdmin extends JFrame {

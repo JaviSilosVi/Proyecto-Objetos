@@ -4,7 +4,7 @@ import java.util.List;
 /**
  * Representa una pelicula registrada en el catalogo del sistema.
  *
- * @author Alejandro Mora Tapia, Chino Campos Yeshua Ismael y Salazar Riou Pablo de Jesus
+ * @author Pablo de Jesús Salazar Rioú y Javier Silos Villegas
  * @version 2.0
  */
 public class Pelicula {

@@ -2,16 +2,34 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Servicio con Responsabilidad Única (SRP):
- * Gestiona la venta de boletos, el historial de boletos vendidos y el cálculo de ingresos.
+ * Servicio con Responsabilidad Única (SRP) encargado de coordinar la venta de boletos,
+ * mantener el historial de ventas y calcular los ingresos totales.
+ *
+ * @author Pablo de Jesús Salazar Rioú y Javier Silos Villegas
+ * @version 2.0
  */
 public class GestorVentas {
     private List<Boleto> boletosVendidos;
 
+    /**
+     * Constructor por defecto. Inicializa la lista de boletos vendidos.
+     */
     public GestorVentas() {
         this.boletosVendidos = new ArrayList<>();
     }
 
+    /**
+     * Realiza la venta atómica de boletos: valida disponibilidad, procesa el cobro,
+     * marca los asientos como vendidos y registra el boleto en el historial.
+     *
+     * @param cliente Cliente que realiza la compra.
+     * @param funcion Función seleccionada.
+     * @param idSala Identificador de la sala.
+     * @param seleccion Lista de asientos seleccionados.
+     * @param metodoPago Método de pago elegido.
+     * @return El objeto Boleto generado, o null si el pago fue rechazado o los datos son incompletos.
+     * @throws AsientoOcupadoException Si alguno de los asientos ya no está disponible.
+     */
     public Boleto realizarVenta(Cliente cliente, Funcion funcion, String idSala,
                                 List<Asiento> seleccion, MetodoDePago metodoPago)
                                 throws AsientoOcupadoException {
@@ -20,7 +38,6 @@ public class GestorVentas {
             return null;
         }
 
-        // 1. Validar que los asientos esten disponibles antes de cobrar
         double total = 0.0;
         for (int i = 0; i < seleccion.size(); i++) {
             Asiento a = seleccion.get(i);
@@ -30,19 +47,16 @@ public class GestorVentas {
             total = total + a.getPrecio();
         }
 
-        // 2. Procesar pago con la interfaz MetodoDePago (OCP / DIP)
         boolean pagoAprobado = metodoPago.procesarPago(total);
         if (!pagoAprobado) {
             System.out.println("El pago no pudo ser procesado.");
             return null;
         }
 
-        // 3. Marcar asientos como vendidos
         for (int i = 0; i < seleccion.size(); i++) {
             seleccion.get(i).vender();
         }
 
-        // 4. Crear boleto y guardarlo en el historial
         Boleto nuevoBoleto = new Boleto(funcion.getPeliculaProyectada(), idSala, funcion, seleccion, metodoPago);
         nuevoBoleto.setTotalPagado(total);
         if (cliente != null) {
@@ -53,12 +67,22 @@ public class GestorVentas {
         return nuevoBoleto;
     }
 
+    /**
+     * Registra manualmente un boleto en el historial de ventas.
+     *
+     * @param boleto El comprobante de venta a guardar.
+     */
     public void registrarBoleto(Boleto boleto) {
         if (boleto != null) {
             this.boletosVendidos.add(boleto);
         }
     }
 
+    /**
+     * Calcula la suma total de ingresos de todos los boletos vendidos.
+     *
+     * @return Monto total recaudado.
+     */
     public double calcularIngresosTotales() {
         double total = 0.0;
         for (int i = 0; i < this.boletosVendidos.size(); i++) {
@@ -67,10 +91,20 @@ public class GestorVentas {
         return total;
     }
 
+    /**
+     * Obtiene la lista completa de boletos vendidos.
+     *
+     * @return Lista de objetos Boleto.
+     */
     public List<Boleto> getBoletosVendidos() {
         return this.boletosVendidos;
     }
 
+    /**
+     * Reemplaza la lista de boletos vendidos.
+     *
+     * @param boletosVendidos Nueva lista de boletos.
+     */
     public void setBoletosVendidos(List<Boleto> boletosVendidos) {
         this.boletosVendidos = boletosVendidos;
     }
