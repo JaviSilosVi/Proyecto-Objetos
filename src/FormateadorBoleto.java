@@ -1,12 +1,20 @@
 import java.util.List;
 
 /**
- * Clase auxiliar con Responsabilidad Única (SRP):
- * Se encarga únicamente de dar formato visual de texto a un Boleto,
- * separando la presentación de los datos del boleto.
+ * Clase auxiliar con Responsabilidad Única (SRP) encargada únicamente de dar
+ * formato visual de texto a un Boleto, separando la presentación de los datos.
+ *
+ * @author Pablo de Jesús Salazar Rioú y Javier Silos Villegas
+ * @version 2.0
  */
 public class FormateadorBoleto {
 
+    /**
+     * Genera la representación en texto legible de un boleto de entrada.
+     *
+     * @param boleto El objeto Boleto a formatear.
+     * @return Cadena con el detalle completo del boleto, o cadena vacía si es nulo.
+     */
     public static String generarTextoBoleto(Boleto boleto) {
         if (boleto == null) {
             return "";
