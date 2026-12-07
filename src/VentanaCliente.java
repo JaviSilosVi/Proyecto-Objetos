@@ -1,6 +1,7 @@
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -10,7 +11,9 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
@@ -40,6 +43,8 @@ public class VentanaCliente extends JFrame {
     private JComboBox<String> comboBuscador;
     private JLabel lblPeliculaActual;
     private JPanel panelCuadricula;
+    private List<JPanel> tarjetasPeliculas = new ArrayList<>();
+    private List<Pelicula> peliculasEnTarjetas = new ArrayList<>();
 
     public VentanaCliente(Sistema sistema, Cliente cliente, VentanaLogin ventanaLogin) {
         this.sistema = sistema;
@@ -47,7 +52,8 @@ public class VentanaCliente extends JFrame {
         this.ventanaLogin = ventanaLogin;
 
         // Configuración básica de la ventana
-        this.setTitle("Sistema - Cliente");
+        String nombreCli = (cliente != null) ? cliente.getNombre() : "Invitado";
+        this.setTitle("Sistema - Cliente (" + nombreCli + ")");
         this.setSize(740, 540);
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setLocationRelativeTo(null);
@@ -118,12 +124,18 @@ public class VentanaCliente extends JFrame {
         lblPeliculaActual.setFont(new Font("Arial", Font.BOLD, 12));
         this.add(lblPeliculaActual);
 
-        // Panel contenedor de los cuadros de películas
+        // Panel contenedor de los cuadros de películas con scroll horizontal
         panelCuadricula = new JPanel();
-        panelCuadricula.setBounds(30, 155, 380, 280);
         panelCuadricula.setLayout(null);
         panelCuadricula.setBackground(new Color(10, 15, 35));
-        this.add(panelCuadricula);
+
+        JScrollPane scrollCuadricula = new JScrollPane(panelCuadricula);
+        scrollCuadricula.setBounds(30, 155, 390, 275);
+        scrollCuadricula.setBorder(BorderFactory.createLineBorder(new Color(30, 50, 85), 1));
+        scrollCuadricula.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scrollCuadricula.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_NEVER);
+        scrollCuadricula.getHorizontalScrollBar().setUnitIncrement(16);
+        this.add(scrollCuadricula);
 
         // Botones del lado derecho
         JButton btnHorario = new JButton("Revisar Horario");
@@ -341,19 +353,32 @@ public class VentanaCliente extends JFrame {
 
     private void renderizarCuadricula(List<Pelicula> listaMostrar) {
         panelCuadricula.removeAll();
+        tarjetasPeliculas.clear();
+        peliculasEnTarjetas.clear();
 
-        int[][] posiciones = {
-            {10, 10}, {130, 10},
-            {10, 130}, {130, 130},
-            {250, 70}
-        };
+        int anchoTarjeta = 115;
+        int altoTarjeta = 110;
+        int espacio = 15;
+        int totalCeldas = Math.max(4, listaMostrar.size());
+        int columnas = (totalCeldas + 1) / 2;
 
-        for (int i = 0; i < posiciones.length; i++) {
+        for (int i = 0; i < totalCeldas; i++) {
+            int col = i / 2;
+            int fila = i % 2;
+            int x = 10 + col * (anchoTarjeta + espacio);
+            int y = 10 + fila * (altoTarjeta + espacio);
+
             Pelicula p = (i < listaMostrar.size()) ? listaMostrar.get(i) : null;
-            JPanel cuadro = crearCuadroPelicula(posiciones[i][0], posiciones[i][1], 110, 110, p);
+            JPanel cuadro = crearCuadroPelicula(x, y, anchoTarjeta, altoTarjeta, p);
             panelCuadricula.add(cuadro);
+            if (p != null) {
+                tarjetasPeliculas.add(cuadro);
+                peliculasEnTarjetas.add(p);
+            }
         }
 
+        int anchoTotal = Math.max(385, 20 + columnas * (anchoTarjeta + espacio));
+        panelCuadricula.setPreferredSize(new Dimension(anchoTotal, 250));
         panelCuadricula.revalidate();
         panelCuadricula.repaint();
 
@@ -471,6 +496,17 @@ public class VentanaCliente extends JFrame {
 
     private void seleccionarPelicula(Pelicula p) {
         this.peliculaSeleccionada = p;
+        for (int i = 0; i < tarjetasPeliculas.size(); i++) {
+            JPanel tarjeta = tarjetasPeliculas.get(i);
+            Pelicula peliTarjeta = peliculasEnTarjetas.get(i);
+            if (p != null && peliTarjeta.getTitulo().equalsIgnoreCase(p.getTitulo())) {
+                tarjeta.setBackground(new Color(25, 105, 50));
+                tarjeta.setBorder(BorderFactory.createLineBorder(new Color(70, 230, 110), 3));
+            } else {
+                tarjeta.setBackground(new Color(20, 25, 45));
+                tarjeta.setBorder(BorderFactory.createLineBorder(new Color(70, 95, 140), 2));
+            }
+        }
         if (p != null) {
             String cineStr = (cineSeleccionado != null) ? cineSeleccionado.getNombreCine() : "General";
             lblPeliculaActual.setText("Película: " + p.getTitulo().toUpperCase() + " [" + p.getClasificacion() + "] (" + cineStr + ")");
@@ -589,11 +625,9 @@ public class VentanaCliente extends JFrame {
         Sala sElegida = eleccion.sala;
 
         // =========================================================
-        // LEER ASIENTOS REALES DE LA FUNCIÓN (donde cambian a VENDIDO)
+        // MAPA VISUAL DE ASIENTOS (VERDE = LIBRE, ROJO = VENDIDO)
         // =========================================================
         List<Asiento> listaAsientosFuncion = new ArrayList<>(fElegida.getAsientos().values());
-
-        // Ordenar alfabéticamente (A1, A2, A3... B1, B2...)
         Collections.sort(listaAsientosFuncion, new Comparator<Asiento>() {
             @Override
             public int compare(Asiento a1, Asiento a2) {
@@ -601,53 +635,138 @@ public class VentanaCliente extends JFrame {
             }
         });
 
-        StringBuilder croquis = new StringBuilder("DISTRIBUCIÓN DE ASIENTOS (" + sElegida.getIdSala() + "):\n\n");
-        List<String> asientosDisponibles = new ArrayList<>();
-        int contador = 0;
+        boolean hayDisponibles = false;
         for (Asiento a : listaAsientosFuncion) {
-            croquis.append("[").append(a.getIdentificador()).append(" : ").append(a.getEstadoAsiento()).append("]  ");
             if ("DISPONIBLE".equalsIgnoreCase(a.getEstadoAsiento())) {
-                asientosDisponibles.add(a.getIdentificador());
-            }
-            contador++;
-            if (contador % 4 == 0) {
-                croquis.append("\n");
+                hayDisponibles = true;
+                break;
             }
         }
-
-        if (asientosDisponibles.isEmpty()) {
+        if (!hayDisponibles) {
             JOptionPane.showMessageDialog(this, "Lo sentimos, todos los asientos de esta función están vendidos.", "Sala Llena", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        JComboBox<String> comboAsientos = new JComboBox<>(asientosDisponibles.toArray(new String[0]));
-        Object[] panelAsiento = {
-            croquis.toString() + "\n\nSelecciona un asiento disponible:",
-            comboAsientos
-        };
-        int opcAsiento = JOptionPane.showConfirmDialog(this, panelAsiento, "Selección de Asiento", JOptionPane.OK_CANCEL_OPTION);
-        if (opcAsiento != JOptionPane.OK_OPTION) return;
+        final Asiento[] asientoElegido = {null};
+        JDialog dialogoAsientos = new JDialog(this, "Selecciona tu Asiento - " + sElegida.getIdSala(), true);
+        dialogoAsientos.setSize(460, 380);
+        dialogoAsientos.setLocationRelativeTo(this);
+        dialogoAsientos.setLayout(null);
+        dialogoAsientos.getContentPane().setBackground(new Color(15, 22, 42));
 
-        String asientoDeseado = (String) comboAsientos.getSelectedItem();
-        Asiento asiento = fElegida.obtenerAsiento(asientoDeseado);
+        JLabel lblPantalla = new JLabel("PANTALLA DEL CINE", SwingConstants.CENTER);
+        lblPantalla.setBounds(30, 12, 385, 24);
+        lblPantalla.setOpaque(true);
+        lblPantalla.setBackground(new Color(40, 60, 100));
+        lblPantalla.setForeground(Color.WHITE);
+        lblPantalla.setFont(new Font("Arial", Font.BOLD, 12));
+        dialogoAsientos.add(lblPantalla);
 
-        if (asiento == null) {
-            JOptionPane.showMessageDialog(this, "El asiento '" + asientoDeseado + "' no existe en esta sala.", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
+        JLabel lblLeyenda = new JLabel("Verde = Disponible   |   Rojo = Vendido", SwingConstants.CENTER);
+        lblLeyenda.setBounds(30, 42, 385, 20);
+        lblLeyenda.setForeground(new Color(200, 220, 240));
+        lblLeyenda.setFont(new Font("Arial", Font.PLAIN, 11));
+        dialogoAsientos.add(lblLeyenda);
+
+        int cols = Math.max(1, sElegida.getAsientosPorFila());
+        int filas = Math.max(1, sElegida.getFilas());
+        if (cols * filas < listaAsientosFuncion.size()) {
+            cols = 4;
+            filas = (listaAsientosFuncion.size() + 3) / 4;
         }
 
-        if (!asiento.getEstadoAsiento().equalsIgnoreCase("DISPONIBLE")) {
-            JOptionPane.showMessageDialog(this, 
-                "El asiento '" + asientoDeseado + "' ya está " + asiento.getEstadoAsiento() + ".\nPor favor elige otro.", 
-                "Asiento No Disponible", JOptionPane.WARNING_MESSAGE);
-            return;
+        JPanel panelMatriz = new JPanel(new GridLayout(filas, cols, 6, 6));
+        panelMatriz.setBounds(30, 70, 385, 195);
+        panelMatriz.setBackground(new Color(15, 22, 42));
+
+        JLabel lblEstadoSel = new JLabel("Haz clic en un asiento verde para seleccionarlo.", SwingConstants.CENTER);
+        lblEstadoSel.setBounds(30, 272, 385, 22);
+        lblEstadoSel.setForeground(new Color(180, 240, 180));
+        lblEstadoSel.setFont(new Font("Arial", Font.BOLD, 12));
+        dialogoAsientos.add(lblEstadoSel);
+
+        List<JButton> botonesAsientos = new ArrayList<>();
+        for (Asiento a : listaAsientosFuncion) {
+            JButton btnA = new JButton(a.getIdentificador());
+            btnA.setFont(new Font("Arial", Font.BOLD, 11));
+            btnA.setForeground(Color.WHITE);
+            boolean libre = "DISPONIBLE".equalsIgnoreCase(a.getEstadoAsiento());
+            if (libre) {
+                btnA.setBackground(new Color(35, 145, 70));
+            } else {
+                btnA.setBackground(new Color(175, 40, 40));
+            }
+            btnA.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (!"DISPONIBLE".equalsIgnoreCase(a.getEstadoAsiento())) {
+                        JOptionPane.showMessageDialog(dialogoAsientos,
+                            "El asiento " + a.getIdentificador() + " ya está vendido. Elige uno en color verde.",
+                            "Asiento Vendido", JOptionPane.WARNING_MESSAGE);
+                        return;
+                    }
+                    asientoElegido[0] = a;
+                    lblEstadoSel.setText("Asiento seleccionado: " + a.getIdentificador() + " ($" + a.getPrecio() + ")");
+                    for (int k = 0; k < botonesAsientos.size(); k++) {
+                        Asiento ref = listaAsientosFuncion.get(k);
+                        JButton bRef = botonesAsientos.get(k);
+                        if ("DISPONIBLE".equalsIgnoreCase(ref.getEstadoAsiento())) {
+                            if (ref == a) {
+                                bRef.setBackground(new Color(30, 180, 180));
+                                bRef.setBorder(BorderFactory.createLineBorder(Color.YELLOW, 2));
+                            } else {
+                                bRef.setBackground(new Color(35, 145, 70));
+                                bRef.setBorder(null);
+                            }
+                        }
+                    }
+                }
+            });
+            botonesAsientos.add(btnA);
+            panelMatriz.add(btnA);
         }
+        dialogoAsientos.add(panelMatriz);
+
+        final boolean[] confirmado = {false};
+        JButton btnConfirmarAsiento = new JButton("Confirmar Asiento");
+        btnConfirmarAsiento.setBounds(100, 302, 150, 30);
+        btnConfirmarAsiento.setBackground(new Color(30, 115, 65));
+        btnConfirmarAsiento.setForeground(Color.WHITE);
+        btnConfirmarAsiento.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (asientoElegido[0] == null) {
+                    JOptionPane.showMessageDialog(dialogoAsientos, "Por favor haz clic en un asiento verde primero.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                confirmado[0] = true;
+                dialogoAsientos.dispose();
+            }
+        });
+        dialogoAsientos.add(btnConfirmarAsiento);
+
+        JButton btnCancelarAsiento = new JButton("Cancelar");
+        btnCancelarAsiento.setBounds(260, 302, 100, 30);
+        btnCancelarAsiento.setBackground(new Color(120, 40, 40));
+        btnCancelarAsiento.setForeground(Color.WHITE);
+        btnCancelarAsiento.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dialogoAsientos.dispose();
+            }
+        });
+        dialogoAsientos.add(btnCancelarAsiento);
+
+        dialogoAsientos.setVisible(true);
+        if (!confirmado[0] || asientoElegido[0] == null) return;
+
+        Asiento asiento = asientoElegido[0];
 
         // Selección de método de pago con menú desplegable
         String[] metodos = {"Tarjeta de Crédito", "Paypal", "Transferencia Electrónica"};
         JComboBox<String> comboMetodo = new JComboBox<>(metodos);
         Object[] panelPago = {
-            "Precio a pagar: $" + asiento.getPrecio() + "\nSelecciona el Método de Pago:",
+            "Asiento: " + asiento.getIdentificador() + " | Total a pagar: $" + asiento.getPrecio() + "\nSelecciona el Método de Pago:",
             comboMetodo
         };
         int opcPago = JOptionPane.showConfirmDialog(this, panelPago, "Método de Pago", JOptionPane.OK_CANCEL_OPTION);
@@ -655,18 +774,33 @@ public class VentanaCliente extends JFrame {
         String metodoElegido = (String) comboMetodo.getSelectedItem();
 
         MetodoDePago pago;
-        if (metodoElegido.equals("Paypal")) {
-            String correo = JOptionPane.showInputDialog(this, "Ingresa tu correo de PayPal:");
-            if (correo == null || correo.trim().isEmpty()) return;
-            pago = new Paypal(correo.trim());
-        } else if (metodoElegido.equals("Transferencia Electrónica")) {
-            String clabe = JOptionPane.showInputDialog(this, "Ingresa tu CLABE / Cuenta bancaria:");
-            if (clabe == null || clabe.trim().isEmpty()) return;
-            pago = new TransferenciaElectronica(clabe.trim());
+        if ("Paypal".equals(metodoElegido)) {
+            String correo = JOptionPane.showInputDialog(this, "Ingresa tu correo de PayPal (ej. usuario@correo.com):");
+            if (correo == null) return;
+            correo = correo.trim();
+            if (!correo.contains("@") || !correo.contains(".")) {
+                JOptionPane.showMessageDialog(this, "Correo de PayPal inválido. Debe contener '@' y '.'.", "Error de Validación", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            pago = new Paypal(correo);
+        } else if ("Transferencia Electrónica".equals(metodoElegido)) {
+            String clabe = JOptionPane.showInputDialog(this, "Ingresa tu CLABE / Cuenta bancaria (mínimo 10 dígitos numéricos):");
+            if (clabe == null) return;
+            clabe = clabe.trim();
+            if (!clabe.matches("\\d{10,18}")) {
+                JOptionPane.showMessageDialog(this, "La cuenta/CLABE debe contener entre 10 y 18 dígitos numéricos.", "Error de Validación", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            pago = new TransferenciaElectronica(clabe);
         } else {
-            String numTarjeta = JOptionPane.showInputDialog(this, "Ingresa tu número de Tarjeta (16 dígitos):");
-            if (numTarjeta == null || numTarjeta.trim().isEmpty()) return;
-            pago = new TarjetaCredito(numTarjeta.trim());
+            String numTarjeta = JOptionPane.showInputDialog(this, "Ingresa tu número de Tarjeta (16 dígitos numéricos):");
+            if (numTarjeta == null) return;
+            numTarjeta = numTarjeta.trim();
+            if (!numTarjeta.matches("\\d{16}")) {
+                JOptionPane.showMessageDialog(this, "El número de tarjeta debe tener exactamente 16 dígitos numéricos.", "Error de Validación", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            pago = new TarjetaCredito(numTarjeta);
         }
 
         // Intentar compra (Fail-Fast con AsientoOcupadoException)
@@ -700,23 +834,33 @@ public class VentanaCliente extends JFrame {
 
     private void mostrarBoletosComprados() {
         List<Boleto> boletos = sistema.getBoletosVendidos();
-        if (boletos == null || boletos.isEmpty()) {
+        String nombreUsuario = (clienteActivo != null) ? clienteActivo.getNombre() : "Invitado";
+        List<Boleto> misBoletos = new ArrayList<>();
+        if (boletos != null) {
+            for (Boleto b : boletos) {
+                if (b.getNombreCliente() != null && b.getNombreCliente().equalsIgnoreCase(nombreUsuario)) {
+                    misBoletos.add(b);
+                }
+            }
+        }
+
+        if (misBoletos.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Aún no se han registrado boletos comprados en esta sesión.",
+                "Aún no tienes boletos comprados a nombre de '" + nombreUsuario + "'.",
                 "Mis Boletos", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
 
-        StringBuilder sb = new StringBuilder("=== BOLETOS COMPRADOS (" + boletos.size() + ") ===\n\n");
-        for (int i = 0; i < boletos.size(); i++) {
+        StringBuilder sb = new StringBuilder("=== BOLETOS DE " + nombreUsuario.toUpperCase() + " (" + misBoletos.size() + ") ===\n\n");
+        for (int i = 0; i < misBoletos.size(); i++) {
             sb.append("--- BOLETO #").append(i + 1).append(" ---\n");
-            sb.append(FormateadorBoleto.generarTextoBoleto(boletos.get(i))).append("\n\n");
+            sb.append(FormateadorBoleto.generarTextoBoleto(misBoletos.get(i))).append("\n\n");
         }
 
         JTextArea area = new JTextArea(sb.toString(), 15, 38);
         area.setEditable(false);
         JScrollPane scroll = new JScrollPane(area);
-        JOptionPane.showMessageDialog(this, scroll, "Historial de Boletos Comprados", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(this, scroll, "Boletos de " + nombreUsuario, JOptionPane.INFORMATION_MESSAGE);
     }
 
     public void cerrarSesion() {

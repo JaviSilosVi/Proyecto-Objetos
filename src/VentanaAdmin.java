@@ -438,14 +438,16 @@ public class VentanaAdmin extends JFrame {
         int opcion = JOptionPane.showConfirmDialog(this, formulario, "Registrar Película en Catálogo", JOptionPane.OK_CANCEL_OPTION);
         if (opcion == JOptionPane.OK_OPTION) {
             String tit = txtTitulo.getText().trim();
-            if (tit.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "El título no puede estar vacío.", "Error", JOptionPane.ERROR_MESSAGE);
+            String dur = txtDuracion.getText().trim();
+            String dir = txtDirector.getText().trim();
+            if (tit.isEmpty() || dur.isEmpty() || dir.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Todos los campos (Título, Duración y Director) son obligatorios.", "Datos Incompletos", JOptionPane.ERROR_MESSAGE);
                 return;
             }
             String clasif = (String) comboClasif.getSelectedItem();
             String genero = comboGenero.getSelectedItem() != null ? comboGenero.getSelectedItem().toString().trim() : "";
-            Pelicula peli = new Pelicula(tit, txtDuracion.getText().trim(), clasif,
-                genero, txtDirector.getText().trim(), new ArrayList<>(), "Sinopsis pendiente");
+            Pelicula peli = new Pelicula(tit, dur, clasif,
+                genero, dir, new ArrayList<>(), "Sinopsis pendiente");
             sistema.agregarPelicula(peli);
             sistema.guardarCambios();
             JOptionPane.showMessageDialog(this, "¡Película '" + tit + "' agregada al catálogo!");
@@ -652,8 +654,10 @@ public class VentanaAdmin extends JFrame {
             int opcion = JOptionPane.showConfirmDialog(this, formulario, "Modificar Película", JOptionPane.OK_CANCEL_OPTION);
             if (opcion == JOptionPane.OK_OPTION) {
                 String nuevoTit = txtTitulo.getText().trim();
-                if (nuevoTit.isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "El título no puede estar vacío.", "Error", JOptionPane.ERROR_MESSAGE);
+                String nuevaDur = txtDuracion.getText().trim();
+                String nuevoDir = txtDirector.getText().trim();
+                if (nuevoTit.isEmpty() || nuevaDur.isEmpty() || nuevoDir.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Título, Duración y Director no pueden estar vacíos.", "Datos Incompletos", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
                 String clasif = (String) comboClasif.getSelectedItem();
@@ -661,10 +665,10 @@ public class VentanaAdmin extends JFrame {
 
                 Pelicula modificada = new Pelicula(
                     nuevoTit,
-                    txtDuracion.getText().trim(),
+                    nuevaDur,
                     clasif,
                     genero,
-                    txtDirector.getText().trim(),
+                    nuevoDir,
                     peliActual.getActores(),
                     peliActual.getSinopsis()
                 );

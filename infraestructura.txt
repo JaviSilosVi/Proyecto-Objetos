@@ -1,12 +1,12 @@
 CINE|Cinepolis Centro
 SALA|Cinepolis Centro|Sala 4|5|5|TRADICIONAL|80.0
 FUNCION|Cinepolis Centro|Sala 4|2026-12-25|21|15|Transformers 2
-FUNCION|Cinepolis Centro|Sala 4|2026|14|45|Iron Man 2
 SALA|Cinepolis Centro|Sala 3|5|5|TRADICIONAL|80.0
 FUNCION|Cinepolis Centro|Sala 3|2026-12-24|20|0|Transformers 1
 SALA|Cinepolis Centro|Sala 2|3|4|TRADICIONAL|80.0
 FUNCION|Cinepolis Centro|Sala 2|2026-11-20|18|30|Kung Fu Panda
 BOLETO|Cinepolis Centro|Sala 2|2026-11-20|18|30|A1
 BOLETO|Cinepolis Centro|Sala 2|2026-11-20|18|30|A2
+BOLETO|Cinepolis Centro|Sala 2|2026-11-20|18|30|A3
 SALA|Cinepolis Centro|Sala 1|3|3|TRADICIONAL|55.0
 FUNCION|Cinepolis Centro|Sala 1|2026-12-20|18|45|PacificRim

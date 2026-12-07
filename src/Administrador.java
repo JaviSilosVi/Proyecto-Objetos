@@ -14,6 +14,12 @@ public class Administrador extends Usuario {
         this.pinAcceso = pinAcceso;
     }
 
+    public static void validarFormatoPin(String pin) {
+        if (pin == null || !pin.trim().matches("\\d{4}")) {
+            throw new IllegalArgumentException("El PIN debe tener exactamente 4 dígitos numéricos (ej. 1234).");
+        }
+    }
+
     public boolean validarPin(String pinIngresado) {
         if (pinIngresado == null || pinIngresado.trim().isEmpty()) {
             throw new IllegalArgumentException("El PIN ingresado no puede ser nulo ni vacío.");

@@ -192,12 +192,15 @@ public class VentanaLogin extends JFrame {
                 String nuevoNombre = JOptionPane.showInputDialog(VentanaLogin.this, "Ingresa el nombre del nuevo Administrador:");
                 if (nuevoNombre == null || nuevoNombre.trim().isEmpty()) return;
 
-                String nuevoPin = JOptionPane.showInputDialog(VentanaLogin.this, "Crea un PIN secreto (mínimo 4 caracteres):");
+                String nuevoPin = JOptionPane.showInputDialog(VentanaLogin.this, "Crea un PIN secreto (exactamente 4 dígitos numéricos):");
                 if (nuevoPin == null || nuevoPin.trim().isEmpty()) return;
 
                 try {
+                    if (sistema.getAdministradores().containsKey(nuevoNombre.trim().toLowerCase())) {
+                        throw new IllegalArgumentException("Ya existe un administrador registrado con el nombre '" + nuevoNombre.trim() + "'.");
+                    }
+                    Administrador.validarFormatoPin(nuevoPin.trim());
                     Administrador nuevoAdmin = new Administrador(nuevoNombre.trim(), nuevoPin.trim());
-                    nuevoAdmin.validarPin(nuevoPin.trim());
                     sistema.registrarAdministrador(nuevoAdmin);
                     sistema.guardarCambios();
                     comboAdmins.addItem(nuevoAdmin.getNombre());
@@ -225,7 +228,14 @@ public class VentanaLogin extends JFrame {
     }
 
     public void abrirVentanaCliente() {
-        Cliente cliente = new Cliente("Cliente Invitado");
+        String nombre = JOptionPane.showInputDialog(this, "Ingresa tu nombre para ver tus boletos y cartelera:", "Acceso de Cliente", JOptionPane.QUESTION_MESSAGE);
+        if (nombre == null) {
+            return; // Canceló
+        }
+        if (nombre.trim().isEmpty()) {
+            nombre = "Invitado";
+        }
+        Cliente cliente = new Cliente(nombre.trim());
         VentanaCliente ventanaCliente = new VentanaCliente(this.sistema, cliente, this);
         ventanaCliente.setVisible(true);
         this.setVisible(false); // Ocultar la ventana de Login

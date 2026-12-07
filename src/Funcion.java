@@ -10,7 +10,19 @@ public class Funcion {
     private Map<String, Asiento> asientos;
 
     public Funcion(String fecha, int horarioHrs, int horarioMin, Pelicula peliculaProyectada) {
-        this.fecha = fecha;
+        if (fecha == null || !fecha.trim().matches("\\d{4}-\\d{2}-\\d{2}")) {
+            throw new IllegalArgumentException("La fecha debe tener el formato AAAA-MM-DD (ej. 2026-12-10).");
+        }
+        if (horarioHrs < 0 || horarioHrs > 23) {
+            throw new IllegalArgumentException("La hora debe estar entre 0 y 23 (ingresaste: " + horarioHrs + ").");
+        }
+        if (horarioMin < 0 || horarioMin > 59) {
+            throw new IllegalArgumentException("Los minutos deben estar entre 0 y 59 (ingresaste: " + horarioMin + ").");
+        }
+        if (peliculaProyectada == null) {
+            throw new IllegalArgumentException("La función debe tener una película asignada.");
+        }
+        this.fecha = fecha.trim();
         this.horarioHrs = horarioHrs;
         this.horarioMin = horarioMin;
         this.peliculaProyectada = peliculaProyectada;

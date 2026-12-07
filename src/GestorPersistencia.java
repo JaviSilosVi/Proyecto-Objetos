@@ -14,6 +14,7 @@ public class GestorPersistencia {
         this.repositorios.add(new ArchivoAdministradores(sistema));
         this.repositorios.add(new ArchivoPeliculas(sistema));
         this.repositorios.add(new ArchivoInfraestructura(sistema));
+        this.repositorios.add(new ArchivoVentas(sistema));
     }
 
     public void cargarTodo() throws FormatoArchivoException {

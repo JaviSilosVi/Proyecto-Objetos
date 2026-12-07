@@ -111,6 +111,15 @@ public class Sala {
     }
 
     public void generarAsientos(int filas, int asientoPorFila, String tipo, double precio) {
+        if (filas <= 0 || filas > 26) {
+            throw new IllegalArgumentException("El número de filas debe estar entre 1 y 26.");
+        }
+        if (asientoPorFila <= 0 || asientoPorFila > 30) {
+            throw new IllegalArgumentException("Los asientos por fila deben estar entre 1 y 30.");
+        }
+        if (precio <= 0) {
+            throw new IllegalArgumentException("El precio base del boleto debe ser mayor a $0.");
+        }
         this.filas = filas;
         this.asientosPorFila = asientoPorFila;
         this.tipoSala = tipo;

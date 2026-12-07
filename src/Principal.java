@@ -164,11 +164,11 @@ public class Principal {
             return;
         }
 
-        System.out.print("Crea tu PIN secreto de acceso (minimo 4 digitos): ");
+        System.out.print("Crea tu PIN secreto de acceso (exactamente 4 digitos): ");
         String pin = scanner.nextLine();
         try {
+            Administrador.validarFormatoPin(pin.trim());
             Administrador nuevo = new Administrador(nombre.trim(), pin.trim());
-            nuevo.validarPin(pin.trim());
             sistema.registrarAdministrador(nuevo);
             sistema.guardarCambios();
             System.out.println("¡Administrador '" + nombre + "' registrado con exito! Ya puedes iniciar sesion con tu PIN.");

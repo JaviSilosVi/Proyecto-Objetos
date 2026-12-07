@@ -9,6 +9,7 @@ public class Boleto {
     private List<Asiento> asientosAsignados;
     private double totalPagado;
     private MetodoDePago metodoPago;
+    private String nombreCliente;
 
     public Boleto(Pelicula informacionPelicula, String informacionSala, Funcion informacionFuncion, List<Asiento> asientosAsignados, MetodoDePago metodoPago) {
         this.informacionPelicula = informacionPelicula;
@@ -20,7 +21,18 @@ public class Boleto {
             this.asientosAsignados = new ArrayList<>();
         }
         this.metodoPago = metodoPago;
+        this.nombreCliente = "Invitado";
         this.totalPagado = this.calcularTotal();
+    }
+
+    public String getNombreCliente() {
+        return nombreCliente;
+    }
+
+    public void setNombreCliente(String nombreCliente) {
+        if (nombreCliente != null && !nombreCliente.trim().isEmpty()) {
+            this.nombreCliente = nombreCliente.trim();
+        }
     }
 
     public Pelicula getInformacionPelicula() {
