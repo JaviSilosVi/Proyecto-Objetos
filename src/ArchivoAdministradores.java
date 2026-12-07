@@ -6,16 +6,27 @@ import java.util.Scanner;
 
 /**
  * Persistencia en archivo de texto para los administradores (administradores.txt).
+ *
+ * @author Pablo de Jesús Salazar Rioú y Javier Silos Villegas
+ * @version 2.0
  */
 public class ArchivoAdministradores implements RepositorioArchivo {
     private Sistema sistema;
     private String rutaArchivo;
 
+    /**
+     * Constructor del repositorio de administradores.
+     *
+     * @param sistema Instancia del sistema.
+     */
     public ArchivoAdministradores(Sistema sistema) {
         this.sistema = sistema;
         this.rutaArchivo = "administradores.txt";
     }
 
+    /**
+     * Guarda todos los administradores registrados en el archivo administradores.txt.
+     */
     @Override
     public void guardar() {
         try {
@@ -31,6 +42,11 @@ public class ArchivoAdministradores implements RepositorioArchivo {
         }
     }
 
+    /**
+     * Carga los administradores desde administradores.txt hacia el sistema.
+     *
+     * @throws FormatoArchivoException Si alguna línea del archivo está corrupta o incompleta.
+     */
     @Override
     public void cargar() throws FormatoArchivoException {
         File archivo = new File(this.rutaArchivo);

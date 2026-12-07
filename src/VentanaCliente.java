@@ -52,6 +52,13 @@ public class VentanaCliente extends JFrame {
     private List<JPanel> tarjetasPeliculas = new ArrayList<>();
     private List<Pelicula> peliculasEnTarjetas = new ArrayList<>();
 
+    /**
+     * Constructor de la ventana de cliente.
+     *
+     * @param sistema Instancia principal del sistema.
+     * @param cliente Cliente activo que consulta la cartelera o compra boletos.
+     * @param ventanaLogin Referencia a la ventana de login para regresar al cerrar sesión.
+     */
     public VentanaCliente(Sistema sistema, Cliente cliente, VentanaLogin ventanaLogin) {
         this.sistema = sistema;
         this.clienteActivo = cliente;
@@ -869,6 +876,10 @@ public class VentanaCliente extends JFrame {
         JOptionPane.showMessageDialog(this, scroll, "Boletos de " + nombreUsuario, JOptionPane.INFORMATION_MESSAGE);
     }
 
+    /**
+     * Guarda los cambios en archivos de texto, cierra la ventana de cliente
+     * y vuelve a mostrar la ventana de inicio de sesión.
+     */
     public void cerrarSesion() {
         sistema.guardarCambios();
         this.dispose();

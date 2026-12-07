@@ -11,6 +11,12 @@ import java.util.List;
 public class Principal {
     private static Scanner scanner = new Scanner(System.in);
 
+    /**
+     * Método principal de arranque. Inicializa el sistema, carga la persistencia
+     * y despliega el menú principal de consola o la interfaz gráfica.
+     *
+     * @param args Argumentos de línea de comandos.
+     */
     public static void main(String[] args) {
         Sistema sistema = new Sistema();
         sistema.inicia();

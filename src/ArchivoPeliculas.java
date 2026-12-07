@@ -6,17 +6,28 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Persistencia en archivo de texto para el catalogo de peliculas (peliculas.txt).
+ * Persistencia en archivo de texto para el catálogo de películas (peliculas.txt).
+ *
+ * @author Pablo de Jesús Salazar Rioú y Javier Silos Villegas
+ * @version 2.0
  */
 public class ArchivoPeliculas implements RepositorioArchivo {
     private Sistema sistema;
     private String rutaArchivo;
 
+    /**
+     * Constructor del repositorio de películas.
+     *
+     * @param sistema Instancia del sistema.
+     */
     public ArchivoPeliculas(Sistema sistema) {
         this.sistema = sistema;
         this.rutaArchivo = "peliculas.txt";
     }
 
+    /**
+     * Guarda el catálogo completo de películas en el archivo peliculas.txt.
+     */
     @Override
     public void guardar() {
         try {
@@ -34,6 +45,11 @@ public class ArchivoPeliculas implements RepositorioArchivo {
         }
     }
 
+    /**
+     * Carga las películas desde peliculas.txt hacia el catálogo del sistema.
+     *
+     * @throws FormatoArchivoException Si alguna línea carece de los campos requeridos.
+     */
     @Override
     public void cargar() throws FormatoArchivoException {
         File archivo = new File(this.rutaArchivo);
