@@ -1,1 +1,2 @@
 VENTA|pablo|Kung Fu Panda|Sala 2|2026-11-20|18|30|80.0|A3
+VENTA|pablo|Transformers 2|Sala 4|2026-12-25|21|15|80.0|D2

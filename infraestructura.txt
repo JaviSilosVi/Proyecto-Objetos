@@ -1,6 +1,7 @@
 CINE|Cinepolis Centro
 SALA|Cinepolis Centro|Sala 4|5|5|TRADICIONAL|80.0
 FUNCION|Cinepolis Centro|Sala 4|2026-12-25|21|15|Transformers 2
+BOLETO|Cinepolis Centro|Sala 4|2026-12-25|21|15|D2
 SALA|Cinepolis Centro|Sala 3|5|5|TRADICIONAL|80.0
 FUNCION|Cinepolis Centro|Sala 3|2026-12-24|20|0|Transformers 1
 SALA|Cinepolis Centro|Sala 2|3|4|TRADICIONAL|80.0
