@@ -1,0 +1,286 @@
+================================================================================
+                    UNIVERSIDAD AUTÓNOMA DE SAN LUIS POTOSÍ
+               Facultad de Ingeniería - Área de Ciencias de la Computación
+================================================================================
+
+Materia: Tecnología Orientada a Objetos
+Profesor: Ing. Uriel Juárez Martínez
+Proyecto Final: Sistema de Gestión y Venta de Boletos de Cine
+Autores:
+  - Pablo de Jesús Salazar Rioú
+  - Javier Silos Villegas
+Fecha: Diciembre de 2026
+
+================================================================================
+                                    ÍNDICE
+================================================================================
+
+1. Introducción y Alcance
+2. Acceso y Roles de Usuario
+3. Guía Paso a Paso por Módulo
+   3.1 Módulo del Administrador
+   3.2 Módulo del Cliente
+4. Preguntas Frecuentes y Guía de Alertas
+
+================================================================================
+1. INTRODUCCIÓN Y ALCANCE
+================================================================================
+
+¡Bienvenido al Sistema de Gestión y Venta de Boletos de Cine!
+
+Este programa ha sido diseñado para ofrecer una experiencia visual sencilla,
+rápida y segura tanto para el personal encargado de administrar el cine como
+para los clientes que desean consultar la cartelera y comprar sus entradas.
+
+Entre sus principales beneficios operativos se encuentran:
+- Interfaz gráfica intuitiva organizada por perfiles de usuario.
+- Administración completa de cines, salas, películas y horarios de funciones.
+- Mapa visual interactivo de butacas para distinguir fácilmente los asientos
+  disponibles de los ya vendidos.
+- Búsqueda rápida y filtros de cartelera por título, actor o clasificación.
+- Validación automática de datos para evitar errores de captura, horarios
+  empalmados o ventas duplicadas de un mismo asiento.
+- Guardado automático de toda la información y del historial de boletos
+  comprados al cerrar sesión o salir de la aplicación.
+
+================================================================================
+2. ACCESO Y ROLES DE USUARIO
+================================================================================
+
+Al abrir el programa, el sistema mostrará la pantalla principal de bienvenida
+("Sistema Cine - Login"), donde podrá elegir entre dos perfiles de acceso según
+la tarea que necesite realizar:
+
+1) Perfil Administrador:
+   Es el personal autorizado para configurar la infraestructura del complejo
+   cinematográfico. Puede crear, modificar y eliminar cines, salas, películas
+   y horarios de funciones.
+
+   Cómo iniciar sesión como Administrador:
+   - Haga clic en el botón "Administrador" (seleccionado por defecto).
+   - Elija su nombre de usuario en la lista desplegable.
+   - Escriba su PIN secreto de 4 dígitos numéricos.
+   - Presione el botón "Ingresar".
+   - Si necesita dar de alta a un nuevo encargado, presione "+ Nuevo Admin",
+     escriba el nombre deseado y asigne un PIN numérico de exactamente 4 dígitos.
+
+2) Perfil Cliente:
+   Es el usuario final que consulta las películas disponibles, revisa horarios,
+   elige sus asientos y realiza el pago de sus boletos.
+
+   Cómo iniciar sesión como Cliente:
+   - Haga clic en el botón "Cliente".
+   - Cuando el sistema se lo solicite, escriba su nombre completo o nombre de
+     usuario (este nombre quedará registrado en sus boletos para que pueda
+     consultar su historial de compras en futuras visitas).
+
+[AQUÍ INSERTAR CAPTURA 1: Ventana "Sistema Cine - Login" mostrando las opciones
+de Administrador, Cliente, el campo de PIN y el botón "+ Nuevo Admin".]
+
+================================================================================
+3. GUÍA PASO A PASO POR MÓDULO
+================================================================================
+
+--------------------------------------------------------------------------------
+3.1 MÓDULO DEL ADMINISTRADOR ("Sistema - Cine (Administrador)")
+--------------------------------------------------------------------------------
+
+Para que los clientes puedan ver películas y comprar boletos, el administrador
+debe preparar primero la información en el siguiente orden recomendado:
+
+   1. Cines  --->  2. Salas  --->  3. Películas  --->  4. Funciones
+
+En la parte superior de la ventana encontrará los cuatro botones de navegación
+("1. Cines", "2. Salas", "3. Peliculas" y "4. Funciones") y en la parte inferior
+los botones de acción ("+ Añadir", "Modificar", "- Eliminar" y "Cerrar sesion").
+
+--- PASO 1: Gestionar Cines ("1. Cines") ---
+1. Seleccione la pestaña "1. Cines". Verá una tabla con los cines registrados.
+2. Para crear un cine nuevo, presione "+ Añadir", escriba el nombre del cine
+   (por ejemplo: "Cinepolis Centro") y confirme.
+3. Para trabajar sobre las salas y funciones de un cine específico, haga clic
+   sobre su fila en la tabla y presione el botón "Usar Cine marcado". En la parte
+   superior se mostrará cuál es el cine activo seleccionado.
+4. Si desea cambiar el nombre de un cine existente, selecciónelo en la tabla y
+   presione "Modificar". Para borrarlo, presione "- Eliminar".
+
+[AQUÍ INSERTAR CAPTURA 2: Pestaña "1. Cines" mostrando la tabla de cines,
+el cine activo seleccionado y los botones inferiores.]
+
+--- PASO 2: Gestionar Salas ("2. Salas") ---
+Nota: Antes de entrar aquí, asegúrese de haber marcado un cine activo en el
+Paso 1.
+
+1. Seleccione la pestaña "2. Salas".
+2. Presione "+ Añadir" para construir una sala dentro del cine activo.
+3. Complete los datos del formulario:
+   - Nombre o identificador de la sala (ej. "Sala 1").
+   - Cantidad de filas y asientos por fila (el sistema generará las butacas
+     automáticamente con letra y número, por ejemplo A1, A2, B1, etc.).
+   - Tipo de sala (Tradicional, VIP, IMAX, etc.).
+   - Precio base del boleto.
+4. También puede seleccionar una sala de la tabla y usar "Modificar" o
+   "- Eliminar" según lo necesite.
+
+[AQUÍ INSERTAR CAPTURA 3: Pestaña "2. Salas" con la tabla de salas y el
+formulario emergente para añadir o modificar una sala.]
+
+--- PASO 3: Gestionar Películas ("3. Peliculas") ---
+1. Seleccione la pestaña "3. Peliculas" para abrir el catálogo general.
+2. Presione "+ Añadir" y llene los campos solicitados:
+   - Título de la película.
+   - Duración en formato H:MM (por ejemplo: 1:45 o 2:10).
+   - Clasificación por edad (AA, A, B, B15, C).
+   - Género, director, sinopsis y actores principales.
+   - Opcionalmente, la ruta de la imagen o póster de la película.
+3. Puede actualizar cualquier dato con "Modificar" o retirar una película del
+   catálogo con "- Eliminar".
+
+[AQUÍ INSERTAR CAPTURA 4: Pestaña "3. Peliculas" mostrando el catálogo de
+películas registradas y el formulario de captura.]
+
+--- PASO 4: Programar Funciones ("4. Funciones") ---
+Nota: Para programar una función, el cine activo debe tener al menos una sala
+y debe existir al menos una película en el catálogo.
+
+1. Seleccione la pestaña "4. Funciones".
+2. Presione "+ Añadir".
+3. En el formulario:
+   - Elija la sala de la lista desplegable.
+   - Elija la película de la lista desplegable.
+   - Ingrese la fecha en formato AAAA-MM-DD (ejemplo: 2026-12-25).
+   - Ingrese la hora (formato 24 horas, de 0 a 23) y los minutos (de 0 a 59).
+4. Confirme para guardar la función. Si desea cambiar el horario o cancelar una
+   proyección, selecciónela en la tabla y use "Modificar" o "- Eliminar".
+5. Al terminar su trabajo, presione "Cerrar sesion" para guardar todos los
+   cambios y regresar a la pantalla de inicio.
+
+[AQUÍ INSERTAR CAPTURA 5: Pestaña "4. Funciones" mostrando la lista de
+funciones programadas y el formulario de programación.]
+
+--------------------------------------------------------------------------------
+3.2 MÓDULO DEL CLIENTE ("Sistema - Cine (Cliente)")
+--------------------------------------------------------------------------------
+
+Al ingresar como Cliente, verá una pantalla amigable diseñada para consultar
+películas y adquirir boletos en pocos pasos:
+
+1. Seleccionar Cine:
+   En la parte superior izquierda, elija el cine al que desea asistir desde la
+   lista desplegable. La cartelera se actualizará automáticamente.
+
+2. Explorar la Cartelera, Buscar y Filtrar:
+   - En el centro verá las tarjetas visuales de las películas disponibles con su
+     póster, título, género y clasificación. Puede desplazarse horizontalmente
+     con la barra inferior y hacer clic sobre la película que le interese;
+     cuando quede seleccionada, su borde cambiará a color verde.
+   - Si busca una película en especial, escríbala en la barra "¿Qué vamos a ver
+     hoy?" (cuenta con sugerencias automáticas) y presione "Buscar".
+   - Si desea descubrir opciones, presione "Filtrar" para buscar películas por
+     clasificación o por nombre de actor.
+   - Si desea ver un listado completo en texto, presione "Ver Cartelera Completa".
+
+[AQUÍ INSERTAR CAPTURA 6: Pantalla principal del Cliente mostrando el selector
+de cine, la barra de búsqueda, las tarjetas de películas (una seleccionada en
+verde) y los botones del lado derecho.]
+
+3. Consultar Horarios:
+   - Con una película seleccionada, presione "Revisar Horario" para ver las
+     fechas, horas y salas disponibles para esa proyección en el cine elegido.
+
+4. Comprar un Boleto:
+   Paso A: Seleccione una película y presione el botón verde "Comprar Boleto".
+   Paso B: Elija de la lista la función (fecha y horario) a la que desea asistir.
+   Paso C: Se abrirá el Mapa Visual de Asientos de la sala:
+           - Los botones VERDES representan asientos DISPONIBLES (muestran su
+             código y precio al pasar o hacer clic).
+           - Los botones ROJOS representan asientos VENDIDOS (no se pueden
+             seleccionar).
+           Haga clic en el asiento verde de su preferencia y presione el botón
+           "Confirmar Asiento".
+
+[AQUÍ INSERTAR CAPTURA 7: Ventana del Mapa Visual de Asientos mostrando los
+asientos verdes disponibles, los asientos rojos ocupados y el botón Confirmar.]
+
+   Paso D: Elija su método de pago y capture los datos solicitados:
+           - Tarjeta de Crédito: ingrese los 16 dígitos numéricos de su tarjeta.
+           - PayPal: ingrese un correo electrónico válido (debe incluir @ y .).
+           - Transferencia Electrónica: ingrese su cuenta o CLABE (entre 10 y
+             18 dígitos numéricos).
+   Paso E: Al confirmar el pago, el sistema procesará la compra y mostrará en
+           pantalla su Boleto Digital con el nombre del cliente, película,
+           sala, fecha, horario, asiento(s) y total pagado.
+
+[AQUÍ INSERTAR CAPTURA 8: Ventana de selección de método de pago y el Boleto
+Digital generado tras completar la compra.]
+
+5. Consultar Boletos Comprados:
+   - En cualquier momento puede presionar "Ver Boletos Comprados" en el panel
+     derecho para revisar el historial completo de entradas adquiridas bajo su
+     nombre de usuario.
+   - Al finalizar, presione "Cerrar sesion" para guardar su historial y volver
+     a la pantalla de acceso.
+
+[AQUÍ INSERTAR CAPTURA 9: Ventana "Ver Boletos Comprados" mostrando el detalle
+de los boletos adquiridos por el cliente.]
+
+================================================================================
+4. PREGUNTAS FRECUENTES Y GUÍA DE ALERTAS
+================================================================================
+
+El sistema protege la información mostrando mensajes de advertencia cuando falta
+algún dato o se ingresa un valor incorrecto. A continuación se explica qué
+significa cada aviso y cómo solucionarlo:
+
+1) "El PIN debe tener exactamente 4 dígitos numéricos (ej. 1234)."
+   - Significado: Al registrar un nuevo administrador, el PIN tenía letras,
+     espacios o menos/más de 4 números.
+   - Solución: Escriba exactamente 4 números (por ejemplo, 1234).
+
+2) "PIN incorrecto o usuario no encontrado."
+   - Significado: El PIN escrito no coincide con el del administrador elegido.
+   - Solución: Verifique que seleccionó el usuario correcto y vuelva a escribir
+     su PIN de 4 dígitos.
+
+3) "Por favor selecciona un cine de la tabla primero." / "Primero selecciona un cine."
+   - Significado: Intentó entrar a Salas o Funciones sin haber indicado antes
+     en qué cine va a trabajar.
+   - Solución: En la pestaña "1. Cines", haga clic sobre un cine de la tabla y
+     presione "Usar Cine marcado".
+
+4) "Ya existe un cine/película registrado con ese nombre/título."
+   - Significado: No se permiten registros duplicados con el mismo nombre.
+   - Solución: Use un nombre diferente o utilice el botón "Modificar" sobre el
+     registro existente.
+
+5) "La duración debe tener el formato H:MM (ej. 1:45 o 2:05)."
+   - Significado: La duración de la película no respetó el formato de horas y
+     dos dígitos de minutos.
+   - Solución: Escriba la duración usando dos puntos y dos dígitos para los
+     minutos (ejemplo: 1:50 o 2:05).
+
+6) "Conflicto de Horario: Ya existe una función programada en esa sala a esa hora."
+   - Significado: Se intentó programar dos películas al mismo tiempo en la
+     misma sala y fecha.
+   - Solución: Cambie la hora de la función o seleccione otra sala disponible.
+
+7) "Este asiento ya está vendido / ocupado." o "Sala Llena"
+   - Significado: El asiento que intentó elegir ya fue comprado por otro
+     cliente (aparece en rojo), o bien ya no quedan lugares en esa función.
+   - Solución: Seleccione cualquiera de los asientos de color verde o elija otro
+     horario disponible.
+
+8) Mensajes de error en método de pago:
+   - Tarjeta de Crédito: asegúrese de ingresar exactamente 16 números sin letras
+     ni guiones.
+   - PayPal: verifique que el correo tenga "@" y un punto (ejemplo:
+     usuario@correo.com).
+   - Transferencia: verifique que la cuenta o CLABE tenga entre 10 y 18 dígitos
+     numéricos.
+
+9) ¿Se pierden mis cambios o boletos si cierro el programa?
+   - No. Toda la información de cines, salas, películas, funciones y boletos
+     comprados se guarda automáticamente al cerrar sesión o cerrar la ventana,
+     por lo que estará disponible la próxima vez que abra el sistema.
+
+================================================================================
